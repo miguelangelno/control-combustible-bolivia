@@ -1,0 +1,123 @@
+Informe de endurecimiento emitido por db/04_seguridad/03_endurecimiento.sql durante la instalación (2026-12-03)
+
+>> Cuentas abiertas del PDB (solo deben figurar SYS, SYSRAC y las del proyecto)
+
+USERNAME           ACCOUNT_STATUS   PROFILE            AUTENTICACION
+------------------ ---------------- ------------------ --------------
+APP_COMBUSTIBLE    OPEN             PF_COMB_SERVICIO   PASSWORD
+AUD_LECTOR         OPEN             PF_COMB_SERVICIO   PASSWORD
+COMBUSTIBLE        OPEN             PF_COMB_SERVICIO   NONE
+DASH_LECTOR        OPEN             PF_COMB_SERVICIO   PASSWORD
+DBA_ADMIN          OPEN             PF_COMB_PERSONAL   PASSWORD
+MON_MONITOR        OPEN             PF_COMB_SERVICIO   PASSWORD
+OPE_ESTACION01     OPEN             PF_COMB_PERSONAL   PASSWORD
+SEC_AUDITADMIN     OPEN             PF_COMB_PERSONAL   PASSWORD
+SYS                OPEN             DEFAULT            PASSWORD
+SYSRAC             OPEN             DEFAULT            NONE
+
+10 rows selected.
+
+>> Cuentas con contraseña por defecto (debe estar vacío)
+
+no rows selected
+
+>> Paquetes de riesgo que aún conceden EXECUTE a PUBLIC (debe estar vacío)
+
+no rows selected
+
+>> Privilegios de sistema de las cuentas y roles del proyecto
+
+GRANTEE            PRIVILEGE                      ADM
+------------------ ------------------------------ ---
+APP_COMBUSTIBLE    CREATE SESSION                 NO
+AUD_LECTOR         CREATE SESSION                 NO
+COMBUSTIBLE        CREATE JOB                     NO
+COMBUSTIBLE        CREATE MATERIALIZED VIEW       NO
+COMBUSTIBLE        CREATE PROCEDURE               NO
+COMBUSTIBLE        CREATE SEQUENCE                NO
+COMBUSTIBLE        CREATE SESSION                 NO
+COMBUSTIBLE        CREATE SYNONYM                 NO
+COMBUSTIBLE        CREATE TABLE                   NO
+COMBUSTIBLE        CREATE TRIGGER                 NO
+COMBUSTIBLE        CREATE TYPE                    NO
+COMBUSTIBLE        CREATE VIEW                    NO
+DASH_LECTOR        CREATE SESSION                 NO
+DBA_ADMIN          CREATE SESSION                 NO
+DBA_ADMIN          UNLIMITED TABLESPACE           NO
+MON_MONITOR        CREATE SESSION                 NO
+OPE_ESTACION01     CREATE SESSION                 NO
+SEC_AUDITADMIN     CREATE JOB                     NO
+SEC_AUDITADMIN     CREATE SESSION                 NO
+
+19 rows selected.
+
+>> Roles otorgados a las cuentas del proyecto
+
+GRANTEE            GRANTED_ROLE           ADM DEF
+------------------ ---------------------- --- ---
+APP_COMBUSTIBLE    R_APLICACION           NO  YES
+AUD_LECTOR         AUDIT_VIEWER           NO  YES
+AUD_LECTOR         R_AUDITOR              NO  YES
+DASH_LECTOR        R_ANALISTA             NO  YES
+DBA_ADMIN          DBA                    NO  YES
+MON_MONITOR        R_MONITOREO            NO  YES
+OPE_ESTACION01     R_OPERADOR             NO  YES
+R_APLICACION       R_ANALISTA             NO  YES
+R_APLICACION       R_AUDITOR              NO  YES
+R_APLICACION       R_INSPECTOR            NO  YES
+R_APLICACION       R_OPERADOR             NO  YES
+SEC_AUDITADMIN     AUDIT_ADMIN            NO  YES
+
+12 rows selected.
+
+>> Ningún privilegio de escritura sobre tablas del esquema (debe estar vacío)
+
+no rows selected
+
+>> Resumen de privilegios de objeto por rol
+
+GRANTEE            PRIVILEGE                         OBJETOS
+------------------ ------------------------------ ----------
+R_ANALISTA         EXECUTE                                11
+R_ANALISTA         SELECT                                 31
+R_APLICACION       EXECUTE                                 6
+R_APLICACION       SELECT                                  3
+R_AUDITOR          SELECT                                  4
+R_INSPECTOR        SELECT                                 16
+R_OPERADOR         SELECT                                 10
+
+7 rows selected.
+
+>> Accesos por proxy autorizados
+
+PROXY          CLIENT         AUT
+-------------- -------------- ---
+DBA_ADMIN      COMBUSTIBLE    NO
+
+1 row selected.
+
+>> Perfiles asignados y parámetros de contraseña
+
+PROFILE            RESOURCE_NAME              LIMIT
+------------------ -------------------------- --------------------------------
+PF_COMB_PERSONAL   FAILED_LOGIN_ATTEMPTS      5
+PF_COMB_PERSONAL   INACTIVE_ACCOUNT_TIME      90
+PF_COMB_PERSONAL   PASSWORD_GRACE_TIME        7
+PF_COMB_PERSONAL   PASSWORD_LIFE_TIME         90
+PF_COMB_PERSONAL   PASSWORD_LOCK_TIME         .0104
+PF_COMB_PERSONAL   PASSWORD_REUSE_MAX         12
+PF_COMB_PERSONAL   PASSWORD_REUSE_TIME        365
+PF_COMB_PERSONAL   PASSWORD_ROLLOVER_TIME     DEFAULT
+PF_COMB_PERSONAL   PASSWORD_VERIFY_FUNCTION   ORA12C_STRONG_VERIFY_FUNCTION
+PF_COMB_SERVICIO   FAILED_LOGIN_ATTEMPTS      10
+PF_COMB_SERVICIO   INACTIVE_ACCOUNT_TIME      DEFAULT
+PF_COMB_SERVICIO   PASSWORD_GRACE_TIME        30
+PF_COMB_SERVICIO   PASSWORD_LIFE_TIME         365
+PF_COMB_SERVICIO   PASSWORD_LOCK_TIME         .0104
+PF_COMB_SERVICIO   PASSWORD_REUSE_MAX         12
+PF_COMB_SERVICIO   PASSWORD_REUSE_TIME        365
+PF_COMB_SERVICIO   PASSWORD_ROLLOVER_TIME     DEFAULT
+PF_COMB_SERVICIO   PASSWORD_VERIFY_FUNCTION   ORA12C_STRONG_VERIFY_FUNCTION
+
+18 rows selected.
+

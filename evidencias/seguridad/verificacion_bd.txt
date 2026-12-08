@@ -1,0 +1,50 @@
+Verificación de seguridad en la base - 2026-12-03 06:51:02
+Verificación de seguridad - 2026-12-03 06:51:03 - PDB FREEPDB1
+
+== Gestión de usuarios, roles y mínimo privilegio
+S01   | CONFORME    | El esquema propietario no tiene contraseña (schema-only)          | esperado: NONE                       | obtenido: NONE
+S02   | CONFORME    | Ningún rol ni cuenta tiene DML directo sobre tablas del esquema   | esperado: 0                          | obtenido: 0
+S03   | CONFORME    | Aplicación: no puede leer la tabla PERSONA (datos personales)     | esperado: rechazo (ORA-00942|ORA-01031|ORA-41900|ORA-06550|PLS-00201) | obtenido: ORA-00942
+S04   | CONFORME    | Aplicación: no puede modificar cargas con SQL directo             | esperado: rechazo (ORA-00942|ORA-01031|ORA-41900|ORA-06550|PLS-00201) | obtenido: ORA-41900
+S05   | CONFORME    | Aplicación: no puede eliminar objetos                             | esperado: rechazo (ORA-00942|ORA-01031|ORA-41900|ORA-06550|PLS-00201) | obtenido: ORA-01031
+S06   | CONFORME    | Dashboard: puede consultar indicadores                             | esperado: SI                         | obtenido: SI
+S07   | CONFORME    | Dashboard: no puede escribir                                       | esperado: rechazo (ORA-00942|ORA-01031|ORA-41900|ORA-06550|PLS-00201) | obtenido: ORA-41900
+S08   | CONFORME    | Dashboard: no accede a datos personales identificables             | esperado: rechazo (ORA-00942|ORA-01031|ORA-41900|ORA-06550|PLS-00201) | obtenido: ORA-00942
+S09   | CONFORME    | Operador: no puede consultar las transacciones completas           | esperado: rechazo (ORA-00942|ORA-01031|ORA-41900|ORA-06550|PLS-00201) | obtenido: ORA-00942
+S10   | CONFORME    | Operador: no puede suplantar a un usuario fijando el contexto      | esperado: rechazo (ORA-00942|ORA-01031|ORA-41900|ORA-06550|PLS-00201) | obtenido: ORA-06550
+S11   | CONFORME    | Monitoreo: ve vistas de rendimiento pero no datos del negocio      | esperado: rechazo (ORA-00942|ORA-01031|ORA-41900|ORA-06550|PLS-00201) | obtenido: ORA-00942
+S12   | CONFORME    | Administrador de auditoría: no tiene acceso a los datos           | esperado: rechazo (ORA-00942|ORA-01031|ORA-41900|ORA-06550|PLS-00201) | obtenido: ORA-41900
+
+== Autenticación y política de contraseñas
+S13   | CONFORME    | Se rechaza una contraseña débil (función de verificación)      | esperado: rechazo (ORA-28003|ORA-20000) | obtenido: ORA-28003
+S14   | CONFORME    | La cuenta se bloquea tras 5 intentos fallidos                      | esperado: rechazo (ORA-28000)        | obtenido: ORA-28000
+S15   | CONFORME    | No hay cuentas abiertas con contraseña por omisión               | esperado: 0                          | obtenido: 0
+S16   | CONFORME    | SYSTEM y PDBADMIN bloqueadas en el PDB                             | esperado: 2                          | obtenido: 2
+
+== Endurecimiento de la instancia y la red
+S17   | CONFORME    | PUBLIC sin EXECUTE sobre paquetes de red y sistema de archivos     | esperado: 0                          | obtenido: 0
+S18   | CONFORME    | Parámetros CIS: sql92_security, sin banner, sin cripto débil     | esperado: 3                          | obtenido: 3
+S19   | CONFORME    | El listener solo admite nodos de la red interna (sqlnet.ora)       | esperado: lista activa               | obtenido: (127.0.0.1,10.89.10.0/24)
+S20   | CONFORME    | Base en modo ARCHIVELOG (recuperación a un punto en el tiempo)    | esperado: ARCHIVELOG                 | obtenido: ARCHIVELOG
+
+== Protección de la auditoría y de la bitácora
+S21   | CONFORME    | Políticas de auditoría del proyecto habilitadas                  | esperado: 8                          | obtenido: 8
+S22   | CONFORME    | Ni siquiera el DBA puede borrar la auditoría unificada            | esperado: rechazo (ORA-46385|ORA-01031|ORA-41900|ORA-00942) | obtenido: ORA-00942
+S23   | CONFORME    | El lector de auditoría no puede depurar registros                 | esperado: rechazo (ORA-00942|ORA-01031|ORA-41900|ORA-06550|PLS-00201|ORA-46258|ORA-46248) | obtenido: ORA-06550
+S24   | CONFORME    | El operador no puede desactivar políticas de auditoría           | esperado: rechazo (ORA-00942|ORA-01031|ORA-41900|ORA-06550|PLS-00201) | obtenido: ORA-01031
+S25   | CONFORME    | La bitácora funcional rechaza UPDATE incluso al dueño            | esperado: rechazo (ORA-20[0-9]{3})   | obtenido: ORA-20050
+S26   | CONFORME    | La bitácora funcional rechaza DELETE incluso al dueño            | esperado: rechazo (ORA-20[0-9]{3})   | obtenido: ORA-20050
+S27   | CONFORME    | Si el DBA desactiva una política, queda registrado (compensatorio) | esperado: SI                         | obtenido: SI
+S28   | CONFORME    | La política quedó habilitada nuevamente                          | esperado: 8                          | obtenido: 8
+
+== Integridad: se impiden operaciones inconsistentes
+S29   | CONFORME    | No se pueden eliminar cargas registradas (ni el dueño)            | esperado: rechazo (ORA-20[0-9]{3}|ORA-02292) | obtenido: ORA-20041
+S30   | CONFORME    | No se pueden alterar los litros de una carga registrada            | esperado: rechazo (ORA-20[0-9]{3})   | obtenido: ORA-20041
+
+== Registro de auditoría de las pruebas anteriores
+S31   | CONFORME    | Los intentos de ingreso fallidos quedaron registrados              | esperado: SI                         | obtenido: SI
+S32   | CONFORME    | La creación de la cuenta temporal y su GRANT quedaron registrados | esperado: SI                         | obtenido: SI
+S33   | CONFORME    | Los accesos rechazados quedaron registrados con su código         | esperado: SI                         | obtenido: SI
+
+TOTAL: 33 pruebas, 0 no conformes
+exit=0

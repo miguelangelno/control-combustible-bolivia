@@ -1,0 +1,11 @@
+[2026-12-03 03:45:12] Deteniendo la instancia y montando la base
+ORACLE instance shut down.
+ORACLE instance started.
+Total System Global Area 1603452272 bytes
+Fixed Size		    5086576 bytes
+Variable Size		  587202560 bytes
+Database Buffers	 1006632960 bytes
+Redo Buffers		    4530176 bytes
+Database mounted.
+[2026-12-03 03:45:17] Restaurando y recuperando (registro: /opt/oracle/backup/logs/rman_restauracion_20261203_034517.log)
+[2026-12-03 03:47:09] Recuperación completa correcta en 117 s. PDB FREEPDB1: READWRITE

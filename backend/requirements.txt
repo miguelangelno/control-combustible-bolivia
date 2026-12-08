@@ -1,0 +1,6 @@
+# Dependencias fijadas (reproducibilidad). Actualizar de forma controlada.
+fastapi==0.165.0
+uvicorn==0.55.0
+oracledb==26.2.0
+pyjwt==2.15.1
+pydantic==2.14.4

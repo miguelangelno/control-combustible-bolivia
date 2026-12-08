@@ -1,0 +1,45 @@
+Prueba de persistencia - 2026-12-03 06:52:57
+>> Deteniendo la aplicación para congelar los datos
+ Container tbd-api Stopping 
+ Container tbd-api Stopped 
+>> Eliminando y recreando el contenedor Oracle (el volumen se conserva)
+ Container tbd-node-exporter Running 
+ Container tbd-web Running 
+ Container tbd-exportador-oracle Running 
+ Container tbd-grafana Running 
+ Container tbd-prometheus Running 
+ Container tbd-cadvisor Running 
+ Container tbd-oracle Recreate 
+ Container tbd-oracle Recreated 
+ Container tbd-oracle Starting 
+ Container tbd-oracle Started 
+
+TABLA                                  ANTES        DESPUÉS
+ALERTA_FRAUDE                            375             375
+AUDITORIA_OPERACION                     5469            5469
+CARGA_BIDON                             1045            1045
+CATEGORIA_VEHICULO                         8               8
+DESPACHO_YPFB                            345             345
+HUELLA_DIGITAL                          1529            1529
+INSPECCION_ANH                            91              91
+LITROS_TOTALES                    3173793.74      3173793.74
+LOCALIDAD                                 19              19
+MEDICION_TANQUE                        15337           15337
+MODELO_VEHICULO                           40              40
+PERSONA                                 1349            1349
+PLANTA_YPFB                                5               5
+PRECIO_COMBUSTIBLE                         9               9
+RECLAMO_CALIDAD                          160             160
+REGLA_NEGOCIO                             16              16
+ROL                                        4               4
+SUBVENCION_VEHICULO                    12169           12169
+SUCURSAL                                  30              30
+SURTIDOR                                 161             161
+TANQUE_ESTACION                           71              71
+TRANSACCION_CARGA                      75186           75186
+USUARIO_SISTEMA                           48              48
+VEHICULO                                1651            1651
+
+Contenedor anterior: f28522a86d65   contenedor nuevo: c3153fd8d1b8
+CONFORME: contenedor recreado y datos idénticos (23 tablas + control de litros).
+exit=0

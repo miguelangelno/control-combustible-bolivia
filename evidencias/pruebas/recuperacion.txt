@@ -1,0 +1,38 @@
+Prueba de recuperación - 2026-12-03 06:58:40
+
+---- R1  Respaldo lógico (Data Pump) y restauración verificada
+[2026-12-03 06:58:41] Exportando el esquema COMBUSTIBLE (SCN 5545224) -> comb_20261203_065841.dmp
+[2026-12-03 07:01:25] Respaldo lógico correcto: /opt/oracle/backup/datapump/comb_20261203_065841.dmp (14M)
+[2026-12-03 07:01:25] Verificando la integridad de comb_20261203_065841.dmp
+[2026-12-03 07:01:25] Importando comb_20261203_065841.dmp en el esquema COMB_REC
+[2026-12-03 07:02:23] Job "DBA_ADMIN"."SYS_IMPORT_SCHEMA_01" successfully completed at Thu Dec 3 07:02:20 2026 elapsed 0 00:00:51
+[2026-12-03 07:02:23] Restauración correcta en COMB_REC (registro: /opt/oracle/backup/datapump/comb_20261203_065841_imp_20261203_070125.log)
+   Filas restauradas en total: 115117
+   CONFORME     Tablas del modelo restauradas                        esperado=23 obtenido=23
+   CONFORME     Tablas con diferencia de filas respecto al SCN       esperado=0 obtenido=0
+   CONFORME     Litros totales (copia = producción en el SCN)       esperado=3173793.74 obtenido=3173793.74
+
+---- R2  UPDATE erróneo y reparación con Flashback Query
+   CONFORME     Error provocado: suma de litros medidos              esperado=0 obtenido=0
+   CONFORME     Suma de litros medidos recuperada                    esperado=128027183 obtenido=128027183
+
+---- R3  DELETE masivo y FLASHBACK TABLE a un SCN
+   CONFORME     Error provocado: filas tras el DELETE                esperado=0 obtenido=0
+   CONFORME     Filas recuperadas con FLASHBACK TABLE                esperado=15337 obtenido=15337
+
+---- R4  DROP TABLE y recuperación desde la papelera (recycle bin)
+   CONFORME     Error provocado: la tabla ya no existe               esperado=0 obtenido=0
+   CONFORME     Filas recuperadas con TO BEFORE DROP                 esperado=15337 obtenido=15337
+
+---- R5  Pérdida física de un datafile y recuperación con RMAN
+   Respaldo RMAN del tablespace de ensayo realizado
+   CONFORME     Desastre provocado: datafile eliminado del disco     esperado=no obtenido=no
+   Tiempo de restauración y recuperación: 5 s
+   CONFORME     Datafile restaurado                                  esperado=si obtenido=si
+   CONFORME     Filas anteriores al respaldo                         esperado=1000 obtenido=1000
+   CONFORME     Filas posteriores al respaldo (recuperadas por redo) esperado=500 obtenido=500
+   CONFORME     Respaldo de ensayo eliminado                         esperado=0 obtenido=0
+
+==================================================================
+[2026-12-03 07:02:48] PRUEBA DE RECUPERACIÓN CONFORME (informe: /opt/oracle/backup/logs/prueba_recuperacion_20261203_065841.log)
+exit=0

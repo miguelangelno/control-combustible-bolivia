@@ -1,0 +1,217 @@
+PRUEBA DE RENDIMIENTO - 2026-12-03 06:52:34
+Tiempos en ms. Promedios de 20 ejecuciones con caché caliente.
+ESCENARIO         INICIAL  LECT.FIS  PROMEDIO    CPU  LECT.LOG  RECURSIVAS  RESULTADO
+1 ANTES              1000      1330       841    840     63255       30675  30 estaciones | huella 58627257612
+2 REESCRITURA         230      1014       162    161      1911           3  30 estaciones | huella 58627257612
+3 + INDICE            210       774       158    158      1435           3  30 estaciones | huella 58627257612
+Mejora total: tiempo 5.3x, lecturas lógicas 44.1x menos.
+Resultado idéntico en los tres escenarios: SI (CONFORME)
+Ejecuciones de la consulta interna de FN_REGLA tras 21 ejecuciones de la versión original: 322077
+
+================ PLAN DE EJECUCION REAL: 1 ANTES ================
+SQL_ID  g03hthrq6frhz, child number 0
+-------------------------------------
+SELECT /*+ gather_plan_statistics */ /* PERF_1 */        COUNT(*) || '
+estaciones | huella ' ||        SUM(ORA_HASH(s.id_sucursal || '|' ||
+b.tanques || '|' || b.saldo || '|' || b.autonomia || '|' || b.dif ||
+'|' || b.fuera))   FROM sucursal s   LEFT JOIN (SELECT id_sucursal,
+COUNT(*) AS tanques, SUM(saldo_estimado) AS saldo,
+MIN(autonomia_dias) AS autonomia, SUM(diferencia_acumulada) AS dif,
+SUM(mediciones_fuera_rango) AS fuera
+FROM v_perf_balance_antes               GROUP BY id_sucursal) b ON
+b.id_sucursal = s.id_sucursal
+Plan hash value: 2106526404
+----------------------------------------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation                                   | Name                  | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |
+----------------------------------------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT                            |                       |      1 |        |      1 |00:00:00.76 |   63255 |       |       |          |
+|   1 |  SORT AGGREGATE                             |                       |      1 |      1 |      1 |00:00:00.76 |   63255 |       |       |          |
+|*  2 |   HASH JOIN OUTER                           |                       |      1 |     30 |     30 |00:00:00.76 |   63255 |  2546K|  2546K| 1612K (0)|
+|   3 |    INDEX FULL SCAN                          | PK_SUCURSAL           |      1 |     30 |     30 |00:00:00.01 |       1 |       |       |          |
+|   4 |    VIEW                                     |                       |      1 |     30 |     30 |00:00:00.76 |   63254 |       |       |          |
+|   5 |     HASH GROUP BY                           |                       |      1 |     30 |     30 |00:00:00.76 |   63254 |   865K|   865K|          |
+|*  6 |      HASH JOIN OUTER                        |                       |      1 |     71 |     71 |00:00:00.76 |   63254 |  1281K|  1281K| 1688K (0)|
+|*  7 |       HASH JOIN                             |                       |      1 |     71 |     71 |00:00:00.04 |     884 |  1573K|  1573K| 1666K (0)|
+|   8 |        MERGE JOIN                           |                       |      1 |     71 |     71 |00:00:00.01 |      10 |       |       |          |
+|   9 |         TABLE ACCESS BY INDEX ROWID         | TANQUE_ESTACION       |      1 |     71 |     71 |00:00:00.01 |       2 |       |       |          |
+|  10 |          INDEX FULL SCAN                    | PK_TANQUE             |      1 |     71 |     71 |00:00:00.01 |       1 |       |       |          |
+|* 11 |         SORT JOIN                           |                       |     71 |     71 |     71 |00:00:00.01 |       8 |  9216 |  9216 | 8192  (0)|
+|  12 |          VIEW                               |                       |      1 |     71 |     71 |00:00:00.01 |       8 |       |       |          |
+|  13 |           HASH GROUP BY                     |                       |      1 |     71 |     71 |00:00:00.01 |       8 |   956K|   956K|          |
+|  14 |            MERGE JOIN OUTER                 |                       |      1 |    344 |    353 |00:00:00.01 |       8 |       |       |          |
+|  15 |             TABLE ACCESS BY INDEX ROWID     | TANQUE_ESTACION       |      1 |     71 |     71 |00:00:00.01 |       2 |       |       |          |
+|  16 |              INDEX FULL SCAN                | UQ_TANQUE             |      1 |     71 |     71 |00:00:00.01 |       1 |       |       |          |
+|* 17 |             FILTER                          |                       |     71 |        |    345 |00:00:00.01 |       6 |       |       |          |
+|* 18 |              SORT JOIN                      |                       |     71 |    344 |    345 |00:00:00.01 |       6 | 46080 | 46080 |40960  (0)|
+|  19 |               TABLE ACCESS FULL             | DESPACHO_YPFB         |      1 |    344 |    345 |00:00:00.01 |       6 |       |       |          |
+|  20 |        VIEW                                 |                       |      1 |     71 |     71 |00:00:00.04 |     874 |       |       |          |
+|  21 |         HASH GROUP BY                       |                       |      1 |     71 |     71 |00:00:00.04 |     874 |   898K|   898K|          |
+|* 22 |          HASH JOIN OUTER                    |                       |      1 |  74900 |  74901 |00:00:00.04 |     874 |  1573K|  1573K| 1703K (0)|
+|  23 |           MERGE JOIN OUTER                  |                       |      1 |    161 |    161 |00:00:00.01 |       8 |       |       |          |
+|  24 |            TABLE ACCESS BY INDEX ROWID      | TANQUE_ESTACION       |      1 |     71 |     71 |00:00:00.01 |       2 |       |       |          |
+|  25 |             INDEX FULL SCAN                 | UQ_TANQUE             |      1 |     71 |     71 |00:00:00.01 |       1 |       |       |          |
+|* 26 |            SORT JOIN                        |                       |     71 |    161 |    161 |00:00:00.01 |       6 | 24576 | 24576 |22528  (0)|
+|  27 |             TABLE ACCESS FULL               | SURTIDOR              |      1 |    161 |    161 |00:00:00.01 |       6 |       |       |          |
+|* 28 |           TABLE ACCESS FULL                 | TRANSACCION_CARGA     |      1 |  74899 |  74900 |00:00:00.01 |     866 |       |       |          |
+|  29 |       VIEW                                  |                       |      1 |     71 |     71 |00:00:00.72 |   62370 |       |       |          |
+|  30 |        SORT GROUP BY                        |                       |      1 |     71 |     71 |00:00:00.72 |   62370 | 15360 | 15360 |14336  (0)|
+|  31 |         VIEW                                | V_MEDICION_DIFERENCIA |      1 |  90579 |  15337 |00:00:00.13 |    1022 |       |       |          |
+|  32 |          WINDOW SORT                        |                       |      1 |  90579 |  15337 |00:00:00.12 |    1022 |  1257K|   577K| 1117K (0)|
+|* 33 |           HASH JOIN                         |                       |      1 |  90579 |  15337 |00:00:00.08 |    1022 |  2149K|  1564K| 2225K (0)|
+|* 34 |            HASH JOIN                        |                       |      1 |  15336 |  15337 |00:00:00.01 |      73 |  1744K|  1744K| 1687K (0)|
+|  35 |             TABLE ACCESS FULL               | TANQUE_ESTACION       |      1 |     71 |     71 |00:00:00.01 |       6 |       |       |          |
+|  36 |             TABLE ACCESS FULL               | MEDICION_TANQUE       |      1 |  15336 |  15337 |00:00:00.01 |      67 |       |       |          |
+|  37 |            VIEW                             |                       |      1 |  90579 |  90582 |00:00:00.08 |     949 |       |       |          |
+|  38 |             WINDOW SORT                     |                       |      1 |  90579 |  90582 |00:00:00.08 |     949 |  4730K|   910K| 4204K (0)|
+|  39 |              VIEW                           |                       |      1 |  90579 |  90582 |00:00:00.05 |     949 |       |       |          |
+|  40 |               UNION-ALL                     |                       |      1 |  90579 |  90582 |00:00:00.04 |     949 |       |       |          |
+|  41 |                MERGE JOIN                   |                       |      1 |    344 |    345 |00:00:00.01 |       8 |       |       |          |
+|  42 |                 TABLE ACCESS BY INDEX ROWID | TANQUE_ESTACION       |      1 |     71 |     71 |00:00:00.01 |       2 |       |       |          |
+|  43 |                  INDEX FULL SCAN            | UQ_TANQUE             |      1 |     71 |     71 |00:00:00.01 |       1 |       |       |          |
+|* 44 |                 FILTER                      |                       |     71 |        |    345 |00:00:00.01 |       6 |       |       |          |
+|* 45 |                  SORT JOIN                  |                       |     71 |    344 |    345 |00:00:00.01 |       6 | 46080 | 46080 |40960  (0)|
+|  46 |                   TABLE ACCESS FULL         | DESPACHO_YPFB         |      1 |    344 |    345 |00:00:00.01 |       6 |       |       |          |
+|* 47 |                HASH JOIN                    |                       |      1 |  74899 |  74900 |00:00:00.04 |     874 |  1573K|  1573K| 1660K (0)|
+|  48 |                 MERGE JOIN                  |                       |      1 |    161 |    161 |00:00:00.01 |       8 |       |       |          |
+|  49 |                  TABLE ACCESS BY INDEX ROWID| TANQUE_ESTACION       |      1 |     71 |     71 |00:00:00.01 |       2 |       |       |          |
+|  50 |                   INDEX FULL SCAN           | UQ_TANQUE             |      1 |     71 |     71 |00:00:00.01 |       1 |       |       |          |
+|* 51 |                  SORT JOIN                  |                       |     71 |    161 |    161 |00:00:00.01 |       6 | 24576 | 24576 |22528  (0)|
+|  52 |                   TABLE ACCESS FULL         | SURTIDOR              |      1 |    161 |    161 |00:00:00.01 |       6 |       |       |          |
+|* 53 |                 TABLE ACCESS FULL           | TRANSACCION_CARGA     |      1 |  74899 |  74900 |00:00:00.01 |     866 |       |       |          |
+|  54 |                TABLE ACCESS FULL            | MEDICION_TANQUE       |      1 |  15336 |  15337 |00:00:00.01 |      67 |       |       |          |
+----------------------------------------------------------------------------------------------------------------------------------------------------------
+Predicate Information (identified by operation id):
+---------------------------------------------------
+2 - access("B"."ID_SUCURSAL"="S"."ID_SUCURSAL")
+6 - access("M"."ID_TANQUE"="T"."ID_TANQUE")
+7 - access("V"."ID_TANQUE"="T"."ID_TANQUE")
+11 - access("R"."ID_TANQUE"="T"."ID_TANQUE")
+filter("R"."ID_TANQUE"="T"."ID_TANQUE")
+17 - filter("D"."FECHA_HORA">="T"."FECHA_STOCK_INICIAL")
+18 - access("D"."ID_SUCURSAL"="T"."ID_SUCURSAL" AND "D"."TIPO_COMBUSTIBLE"="T"."TIPO_COMBUSTIBLE")
+filter(("D"."TIPO_COMBUSTIBLE"="T"."TIPO_COMBUSTIBLE" AND "D"."ID_SUCURSAL"="T"."ID_SUCURSAL"))
+22 - access("C"."ID_SURTIDOR"="S"."ID_SURTIDOR")
+filter("C"."FECHA_HORA">="T"."FECHA_STOCK_INICIAL")
+26 - access("S"."ID_SUCURSAL"="T"."ID_SUCURSAL" AND "S"."TIPO_COMBUSTIBLE"="T"."TIPO_COMBUSTIBLE")
+filter(("S"."TIPO_COMBUSTIBLE"="T"."TIPO_COMBUSTIBLE" AND "S"."ID_SUCURSAL"="T"."ID_SUCURSAL"))
+28 - filter("C"."ESTADO"='APROBADA')
+33 - access("M"."ID_MEDICION"="S"."ID_MEDICION")
+34 - access("T"."ID_TANQUE"="M"."ID_TANQUE")
+44 - filter("D"."FECHA_HORA">="T"."FECHA_STOCK_INICIAL")
+45 - access("D"."ID_SUCURSAL"="T"."ID_SUCURSAL" AND "D"."TIPO_COMBUSTIBLE"="T"."TIPO_COMBUSTIBLE")
+filter(("D"."TIPO_COMBUSTIBLE"="T"."TIPO_COMBUSTIBLE" AND "D"."ID_SUCURSAL"="T"."ID_SUCURSAL"))
+47 - access("C"."ID_SURTIDOR"="S"."ID_SURTIDOR")
+filter("C"."FECHA_HORA">="T"."FECHA_STOCK_INICIAL")
+51 - access("S"."ID_SUCURSAL"="T"."ID_SUCURSAL" AND "S"."TIPO_COMBUSTIBLE"="T"."TIPO_COMBUSTIBLE")
+filter(("S"."TIPO_COMBUSTIBLE"="T"."TIPO_COMBUSTIBLE" AND "S"."ID_SUCURSAL"="T"."ID_SUCURSAL"))
+53 - filter("C"."ESTADO"='APROBADA')
+
+================ PLAN DE EJECUCION REAL: 3 OPTIMIZADA ================
+SQL_ID  8cqan79h1v6y8, child number 0
+-------------------------------------
+SELECT /*+ gather_plan_statistics */ /* PERF_3 */        COUNT(*) || '
+estaciones | huella ' ||        SUM(ORA_HASH(s.id_sucursal || '|' ||
+b.tanques || '|' || b.saldo || '|' || b.autonomia || '|' || b.dif ||
+'|' || b.fuera))   FROM sucursal s   LEFT JOIN (SELECT id_sucursal,
+COUNT(*) AS tanques, SUM(saldo_estimado) AS saldo,
+MIN(autonomia_dias) AS autonomia, SUM(diferencia_acumulada) AS dif,
+SUM(mediciones_fuera_rango) AS fuera
+FROM v_balance_tanque               GROUP BY id_sucursal) b ON
+b.id_sucursal = s.id_sucursal
+Plan hash value: 3388045395
+----------------------------------------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation                                   | Name                  | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |
+----------------------------------------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT                            |                       |      1 |        |      1 |00:00:00.18 |    1435 |       |       |          |
+|   1 |  FAST DUAL                                  |                       |      1 |      1 |      1 |00:00:00.01 |       0 |       |       |          |
+|   2 |  SORT AGGREGATE                             |                       |      1 |      1 |      1 |00:00:00.18 |    1435 |       |       |          |
+|*  3 |   HASH JOIN OUTER                           |                       |      1 |     30 |     30 |00:00:00.18 |    1435 |  2546K|  2546K| 1602K (0)|
+|   4 |    INDEX FULL SCAN                          | PK_SUCURSAL           |      1 |     30 |     30 |00:00:00.01 |       1 |       |       |          |
+|   5 |    VIEW                                     |                       |      1 |     30 |     30 |00:00:00.18 |    1434 |       |       |          |
+|   6 |     HASH GROUP BY                           |                       |      1 |     30 |     30 |00:00:00.18 |    1434 |   865K|   865K|          |
+|*  7 |      HASH JOIN OUTER                        |                       |      1 |     71 |     71 |00:00:00.18 |    1434 |  1281K|  1281K| 1650K (0)|
+|*  8 |       HASH JOIN                             |                       |      1 |     71 |     71 |00:00:00.03 |     646 |  1573K|  1573K| 1575K (0)|
+|   9 |        MERGE JOIN                           |                       |      1 |     71 |     71 |00:00:00.01 |      10 |       |       |          |
+|  10 |         TABLE ACCESS BY INDEX ROWID         | TANQUE_ESTACION       |      1 |     71 |     71 |00:00:00.01 |       2 |       |       |          |
+|  11 |          INDEX FULL SCAN                    | PK_TANQUE             |      1 |     71 |     71 |00:00:00.01 |       1 |       |       |          |
+|* 12 |         SORT JOIN                           |                       |     71 |     71 |     71 |00:00:00.01 |       8 |  9216 |  9216 | 8192  (0)|
+|  13 |          VIEW                               |                       |      1 |     71 |     71 |00:00:00.01 |       8 |       |       |          |
+|  14 |           HASH GROUP BY                     |                       |      1 |     71 |     71 |00:00:00.01 |       8 |   956K|   956K|          |
+|  15 |            MERGE JOIN OUTER                 |                       |      1 |    344 |    353 |00:00:00.01 |       8 |       |       |          |
+|  16 |             TABLE ACCESS BY INDEX ROWID     | TANQUE_ESTACION       |      1 |     71 |     71 |00:00:00.01 |       2 |       |       |          |
+|  17 |              INDEX FULL SCAN                | UQ_TANQUE             |      1 |     71 |     71 |00:00:00.01 |       1 |       |       |          |
+|* 18 |             FILTER                          |                       |     71 |        |    345 |00:00:00.01 |       6 |       |       |          |
+|* 19 |              SORT JOIN                      |                       |     71 |    344 |    345 |00:00:00.01 |       6 | 46080 | 46080 |40960  (0)|
+|  20 |               TABLE ACCESS FULL             | DESPACHO_YPFB         |      1 |    344 |    345 |00:00:00.01 |       6 |       |       |          |
+|  21 |        VIEW                                 |                       |      1 |     71 |     71 |00:00:00.03 |     636 |       |       |          |
+|  22 |         HASH GROUP BY                       |                       |      1 |     71 |     71 |00:00:00.03 |     636 |   898K|   898K|          |
+|* 23 |          HASH JOIN OUTER                    |                       |      1 |  74900 |  74901 |00:00:00.05 |     636 |  1573K|  1573K| 1697K (0)|
+|  24 |           MERGE JOIN OUTER                  |                       |      1 |    161 |    161 |00:00:00.01 |       8 |       |       |          |
+|  25 |            TABLE ACCESS BY INDEX ROWID      | TANQUE_ESTACION       |      1 |     71 |     71 |00:00:00.01 |       2 |       |       |          |
+|  26 |             INDEX FULL SCAN                 | UQ_TANQUE             |      1 |     71 |     71 |00:00:00.01 |       1 |       |       |          |
+|* 27 |            SORT JOIN                        |                       |     71 |    161 |    161 |00:00:00.01 |       6 | 24576 | 24576 |22528  (0)|
+|  28 |             TABLE ACCESS FULL               | SURTIDOR              |      1 |    161 |    161 |00:00:00.01 |       6 |       |       |          |
+|* 29 |           INDEX FAST FULL SCAN              | IX_CARGA_BALANCE      |      1 |  74899 |  74900 |00:00:00.01 |     628 |       |       |          |
+|  30 |       VIEW                                  |                       |      1 |     71 |     71 |00:00:00.14 |     788 |       |       |          |
+|  31 |        SORT GROUP BY                        |                       |      1 |     71 |     71 |00:00:00.14 |     788 | 15360 | 15360 |14336  (0)|
+|  32 |         VIEW                                | V_MEDICION_DIFERENCIA |      1 |  90579 |  15337 |00:00:00.14 |     784 |       |       |          |
+|  33 |          WINDOW SORT                        |                       |      1 |  90579 |  15337 |00:00:00.13 |     784 |  1257K|   577K| 1117K (0)|
+|* 34 |           HASH JOIN                         |                       |      1 |  90579 |  15337 |00:00:00.10 |     784 |  2149K|  1564K| 2227K (0)|
+|* 35 |            HASH JOIN                        |                       |      1 |  15336 |  15337 |00:00:00.01 |      73 |  1744K|  1744K| 1685K (0)|
+|  36 |             TABLE ACCESS FULL               | TANQUE_ESTACION       |      1 |     71 |     71 |00:00:00.01 |       6 |       |       |          |
+|  37 |             TABLE ACCESS FULL               | MEDICION_TANQUE       |      1 |  15336 |  15337 |00:00:00.01 |      67 |       |       |          |
+|  38 |            VIEW                             |                       |      1 |  90579 |  90582 |00:00:00.10 |     711 |       |       |          |
+|  39 |             WINDOW SORT                     |                       |      1 |  90579 |  90582 |00:00:00.10 |     711 |  4730K|   910K| 4204K (0)|
+|  40 |              VIEW                           |                       |      1 |  90579 |  90582 |00:00:00.07 |     711 |       |       |          |
+|  41 |               UNION-ALL                     |                       |      1 |  90579 |  90582 |00:00:00.05 |     711 |       |       |          |
+|  42 |                MERGE JOIN                   |                       |      1 |    344 |    345 |00:00:00.01 |       8 |       |       |          |
+|  43 |                 TABLE ACCESS BY INDEX ROWID | TANQUE_ESTACION       |      1 |     71 |     71 |00:00:00.01 |       2 |       |       |          |
+|  44 |                  INDEX FULL SCAN            | UQ_TANQUE             |      1 |     71 |     71 |00:00:00.01 |       1 |       |       |          |
+|* 45 |                 FILTER                      |                       |     71 |        |    345 |00:00:00.01 |       6 |       |       |          |
+|* 46 |                  SORT JOIN                  |                       |     71 |    344 |    345 |00:00:00.01 |       6 | 46080 | 46080 |40960  (0)|
+|  47 |                   TABLE ACCESS FULL         | DESPACHO_YPFB         |      1 |    344 |    345 |00:00:00.01 |       6 |       |       |          |
+|* 48 |                HASH JOIN                    |                       |      1 |  74899 |  74900 |00:00:00.07 |     636 |  1449K|  1449K| 1661K (0)|
+|  49 |                 MERGE JOIN                  |                       |      1 |    161 |    161 |00:00:00.01 |       8 |       |       |          |
+|  50 |                  TABLE ACCESS BY INDEX ROWID| TANQUE_ESTACION       |      1 |     71 |     71 |00:00:00.01 |       2 |       |       |          |
+|  51 |                   INDEX FULL SCAN           | UQ_TANQUE             |      1 |     71 |     71 |00:00:00.01 |       1 |       |       |          |
+|* 52 |                  SORT JOIN                  |                       |     71 |    161 |    161 |00:00:00.01 |       6 | 24576 | 24576 |22528  (0)|
+|  53 |                   TABLE ACCESS FULL         | SURTIDOR              |      1 |    161 |    161 |00:00:00.01 |       6 |       |       |          |
+|* 54 |                 INDEX FAST FULL SCAN        | IX_CARGA_BALANCE      |      1 |  74899 |  74900 |00:00:00.02 |     628 |       |       |          |
+|  55 |                TABLE ACCESS FULL            | MEDICION_TANQUE       |      1 |  15336 |  15337 |00:00:00.01 |      67 |       |       |          |
+----------------------------------------------------------------------------------------------------------------------------------------------------------
+Predicate Information (identified by operation id):
+---------------------------------------------------
+3 - access("B"."ID_SUCURSAL"="S"."ID_SUCURSAL")
+7 - access("M"."ID_TANQUE"="T"."ID_TANQUE")
+8 - access("V"."ID_TANQUE"="T"."ID_TANQUE")
+12 - access("R"."ID_TANQUE"="T"."ID_TANQUE")
+filter("R"."ID_TANQUE"="T"."ID_TANQUE")
+18 - filter("D"."FECHA_HORA">="T"."FECHA_STOCK_INICIAL")
+19 - access("D"."ID_SUCURSAL"="T"."ID_SUCURSAL" AND "D"."TIPO_COMBUSTIBLE"="T"."TIPO_COMBUSTIBLE")
+filter(("D"."TIPO_COMBUSTIBLE"="T"."TIPO_COMBUSTIBLE" AND "D"."ID_SUCURSAL"="T"."ID_SUCURSAL"))
+23 - access("C"."ID_SURTIDOR"="S"."ID_SURTIDOR")
+filter("C"."FECHA_HORA">="T"."FECHA_STOCK_INICIAL")
+27 - access("S"."ID_SUCURSAL"="T"."ID_SUCURSAL" AND "S"."TIPO_COMBUSTIBLE"="T"."TIPO_COMBUSTIBLE")
+filter(("S"."TIPO_COMBUSTIBLE"="T"."TIPO_COMBUSTIBLE" AND "S"."ID_SUCURSAL"="T"."ID_SUCURSAL"))
+29 - filter("C"."ESTADO"='APROBADA')
+34 - access("M"."ID_MEDICION"="S"."ID_MEDICION")
+35 - access("T"."ID_TANQUE"="M"."ID_TANQUE")
+45 - filter("D"."FECHA_HORA">="T"."FECHA_STOCK_INICIAL")
+46 - access("D"."ID_SUCURSAL"="T"."ID_SUCURSAL" AND "D"."TIPO_COMBUSTIBLE"="T"."TIPO_COMBUSTIBLE")
+filter(("D"."TIPO_COMBUSTIBLE"="T"."TIPO_COMBUSTIBLE" AND "D"."ID_SUCURSAL"="T"."ID_SUCURSAL"))
+48 - access("C"."ID_SURTIDOR"="S"."ID_SURTIDOR")
+filter("C"."FECHA_HORA">="T"."FECHA_STOCK_INICIAL")
+52 - access("S"."ID_SUCURSAL"="T"."ID_SUCURSAL" AND "S"."TIPO_COMBUSTIBLE"="T"."TIPO_COMBUSTIBLE")
+filter(("S"."TIPO_COMBUSTIBLE"="T"."TIPO_COMBUSTIBLE" AND "S"."ID_SUCURSAL"="T"."ID_SUCURSAL"))
+54 - filter("C"."ESTADO"='APROBADA')
+Note
+-----
+- this is an adaptive plan
+
+================ COSTO DEL INDICE (almacenamiento) ================
+
+INDICE                               MB
+---------------------------- ----------
+IX_CARGA_BALANCE                      5
+IX_CARGA_SURTIDOR_FECHA               3
+TRANSACCION_CARGA                     7

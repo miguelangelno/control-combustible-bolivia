@@ -1,0 +1,51 @@
+Verificación de seguridad del despliegue - 2026-12-03 06:50:39
+
+== Exposición de puertos y segmentación
+H01  CONFORME    Todos los puertos se publican solo en 127.0.0.1
+                 obtenido: tbd-grafana 3000/tcp 127.0.0.1:3300;tbd-prometheus 9090/tcp 127.0.0.1:9095;tbd-web 80/tcp 127.0.0.1:8088;
+H02  CONFORME    Control positivo: el backend sí alcanza el listener
+                 obtenido: conexión TCP backend -> oracle-bd:1521
+H03  CONFORME    El proxy web no alcanza la base de datos (red_web separada de red_bd)
+                 obtenido: web->backend=0 web->oracle=1 (0 = conecta)
+H04  CONFORME    El monitoreo visual (Grafana) no alcanza la base de datos
+                 obtenido: grafana->prometheus=0 grafana->oracle=1
+
+== Interfaz web y API
+H05  CONFORME    Consulta sin sesión rechazada
+                 obtenido: HTTP 401
+H06  CONFORME    Inicio de sesión sin cabecera anti-CSRF rechazado
+                 obtenido: HTTP 403
+H07  CONFORME    Credenciales inválidas rechazadas
+                 obtenido: HTTP 401
+H08  CONFORME    Documentación interactiva de la API deshabilitada
+                 obtenido: docs=404 openapi=404
+H09  CONFORME    Cuerpos de petición mayores de 64 KB rechazados
+                 obtenido: HTTP 413
+H10  CONFORME    Cabeceras de seguridad presentes en la interfaz
+                 obtenido: faltantes: ninguna
+H11  CONFORME    No se divulga el software del servidor (cabecera Server)
+                 obtenido: apariciones: 0
+H12  CONFORME    Grafana exige autenticación (sin acceso anónimo)
+                 obtenido: HTTP 401
+
+== Endurecimiento de contenedores
+H13  CONFORME    tbd-api: raíz de solo lectura, sin capacidades extra ni escalada
+                 obtenido: ro=true capdrop=[ALL] secopt=[no-new-privileges:true] priv=false
+H14  CONFORME    tbd-web: raíz de solo lectura, sin capacidades extra ni escalada
+                 obtenido: ro=true capdrop=[ALL] secopt=[no-new-privileges:true] priv=false
+H15  CONFORME    El backend no se ejecuta como root
+                 obtenido: uid=10001
+
+== Protección de secretos
+H16  CONFORME    Ningún secreto vigente aparece en archivos del repositorio (incluidas evidencias)
+                 obtenido: secretos buscados=47; archivos con coincidencias: ninguno
+H17  CONFORME    .gitignore excluye secretos, .env, volcados y registros
+                 obtenido: faltantes: ninguno
+H18  CONFORME    Los secretos no figuran en variables de entorno ni en la orden de los contenedores
+                 obtenido: contenedores con secretos visibles: 0
+
+== Acceso administrativo a la base
+H19  CONFORME    Oracle sin puertos publicados, en red interna y puerta de administración cerrada
+                 obtenido: puertos='' red_interna=true puerta=cerrada
+
+Controles ejecutados: 19   Conformes: 19   No conformes: 0

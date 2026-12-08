@@ -1,0 +1,18 @@
+[2026-12-03 03:54:59] Respaldo RMAN (completo) -> /opt/oracle/backup/rman
+14      B  0  A DISK        03-DEC-26       1       1       YES        COMB_NIVEL0
+15      B  0  A DISK        03-DEC-26       1       1       YES        COMB_NIVEL0
+16      B  F  A DISK        03-DEC-26       1       1       NO         TAG20261203T034859
+17      B  A  A DISK        03-DEC-26       1       1       YES        COMB_ARCHIVE
+18      B  F  A DISK        03-DEC-26       1       1       NO         TAG20261203T034909
+19      B  0  A DISK        03-DEC-26       1       1       YES        COMB_NIVEL0
+20      B  0  A DISK        03-DEC-26       1       1       YES        COMB_NIVEL0
+21      B  0  A DISK        03-DEC-26       1       1       YES        COMB_NIVEL0
+22      B  F  A DISK        03-DEC-26       1       1       NO         TAG20261203T035640
+23      B  A  A DISK        03-DEC-26       1       1       YES        COMB_ARCHIVE
+24      B  F  A DISK        03-DEC-26       1       1       NO         TAG20261203T035644
+
+
+RMAN> 
+
+[2026-12-03 03:58:42] Respaldo RMAN correcto (registro: /opt/oracle/backup/logs/rman_completo_20261203_035459.log; tamaño total: 3.8G)
+exit=0

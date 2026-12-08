@@ -1,0 +1,23 @@
+# =====================================================================
+#  Ajustes para el servidor en la nube. Se combina con docker-compose.yml:
+#     docker compose -f docker-compose.yml -f docker-compose.nube.yml up -d
+#  (o definiendo COMPOSE_FILE en .env, como hace scripts/nube/desplegar.sh)
+#
+#  Únicos puertos expuestos a Internet: 80 y 443 del proxy web, con TLS.
+#  Grafana y Prometheus siguen publicados solo en 127.0.0.1 del servidor y
+#  se accede por túnel SSH. Oracle no publica puertos; la puerta de
+#  administración (perfil "admin") se enciende solo cuando se necesita.
+# =====================================================================
+services:
+  web:
+    ports: !override
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      WEB_DOMINIO: ${WEB_DOMINIO:?defina WEB_DOMINIO en .env (dominio público del servidor)}
+
+  backend:
+    environment:
+      COOKIE_SEGURA: "true"
+      DOCS_HABILITADA: "false"

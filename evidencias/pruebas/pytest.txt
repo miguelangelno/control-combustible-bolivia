@@ -1,0 +1,79 @@
+Pruebas automatizadas de la API (pytest) - 2026-12-03 06:50:00
+============================= test session starts =============================
+platform win32 -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0 -- <venv>\Scripts\python.exe
+rootdir: <repositorio>\backend
+plugins: anyio-4.16.0
+collecting ... collected 54 items
+
+tests/test_api.py::test_salud PASSED                                     [  1%]
+tests/test_api.py::test_sin_sesion PASSED                                [  3%]
+tests/test_api.py::test_login_sin_cabecera_anti_csrf PASSED              [  5%]
+tests/test_api.py::test_usuario_inexistente_y_clave_erronea_responden_igual PASSED [  7%]
+tests/test_api.py::test_cinco_fallos_bloquean_la_cuenta PASSED           [  9%]
+tests/test_api.py::test_clave_temporal_obliga_a_cambiarla PASSED         [ 11%]
+tests/test_api.py::test_cerrar_sesion_revoca_el_token PASSED             [ 12%]
+tests/test_api.py::test_cuenta_desactivada_pierde_la_sesion PASSED       [ 14%]
+tests/test_api.py::test_matriz_de_roles[admin-/api/usuarios-200] PASSED  [ 16%]
+tests/test_api.py::test_matriz_de_roles[analista-/api/usuarios-403] PASSED [ 18%]
+tests/test_api.py::test_matriz_de_roles[inspector-/api/usuarios-403] PASSED [ 20%]
+tests/test_api.py::test_matriz_de_roles[operador-/api/usuarios-403] PASSED [ 22%]
+tests/test_api.py::test_matriz_de_roles[admin-/api/personas-200] PASSED  [ 24%]
+tests/test_api.py::test_matriz_de_roles[inspector-/api/personas-200] PASSED [ 25%]
+tests/test_api.py::test_matriz_de_roles[analista-/api/personas-403] PASSED [ 27%]
+tests/test_api.py::test_matriz_de_roles[operador-/api/personas-403] PASSED [ 29%]
+tests/test_api.py::test_matriz_de_roles[analista-/api/vehiculos-200] PASSED [ 31%]
+tests/test_api.py::test_matriz_de_roles[operador-/api/vehiculos-403] PASSED [ 33%]
+tests/test_api.py::test_matriz_de_roles[operador-/api/operaciones-200] PASSED [ 35%]
+tests/test_api.py::test_matriz_de_roles[operador-/api/alertas-403] PASSED [ 37%]
+tests/test_api.py::test_matriz_de_roles[analista-/api/alertas-200] PASSED [ 38%]
+tests/test_api.py::test_matriz_de_roles[analista-/api/dashboard-200] PASSED [ 40%]
+tests/test_api.py::test_matriz_de_roles[operador-/api/dashboard-403] PASSED [ 42%]
+tests/test_api.py::test_matriz_de_roles[admin-/api/auditoria/bitacora-200] PASSED [ 44%]
+tests/test_api.py::test_matriz_de_roles[inspector-/api/auditoria/bitacora-200] PASSED [ 46%]
+tests/test_api.py::test_matriz_de_roles[analista-/api/auditoria/bitacora-403] PASSED [ 48%]
+tests/test_api.py::test_matriz_de_roles[operador-/api/auditoria/bitacora-403] PASSED [ 50%]
+tests/test_api.py::test_enmascaramiento_para_el_analista PASSED          [ 51%]
+tests/test_api.py::test_operador_solo_ve_su_estacion PASSED              [ 53%]
+tests/test_api.py::test_cotizar_y_registrar_carga PASSED                 [ 55%]
+tests/test_api.py::test_pedido_mayor_que_el_tanque_se_rechaza_y_alerta PASSED [ 57%]
+tests/test_api.py::test_carga_en_bidon PASSED                            [ 59%]
+tests/test_api.py::test_alta_de_persona_huella_vehiculo_y_cupo PASSED    [ 61%]
+tests/test_api.py::test_entrada_invalida PASSED                          [ 62%]
+tests/test_api.py::test_estaciones_y_movimientos PASSED                  [ 64%]
+tests/test_api.py::test_reclamo_e_inspeccion PASSED                      [ 66%]
+tests/test_api.py::test_seguimiento_de_alerta PASSED                     [ 68%]
+tests/test_api.py::test_analisis_a_demanda PASSED                        [ 70%]
+tests/test_api.py::test_reportes PASSED                                  [ 72%]
+tests/test_api.py::test_dashboard[consumo] PASSED                        [ 74%]
+tests/test_api.py::test_dashboard[irregulares] PASSED                    [ 75%]
+tests/test_api.py::test_dashboard[volumetrico] PASSED                    [ 77%]
+tests/test_api.py::test_dashboard[operativo] PASSED                      [ 79%]
+tests/test_api.py::test_dashboard[alertas] PASSED                        [ 81%]
+tests/test_api.py::test_dashboard[calidad] PASSED                        [ 83%]
+tests/test_api.py::test_dashboard_declara_18_indicadores PASSED          [ 85%]
+tests/test_api.py::test_auditoria[/api/auditoria/eventos] PASSED         [ 87%]
+tests/test_api.py::test_auditoria[/api/auditoria/resumen] PASSED         [ 88%]
+tests/test_api.py::test_auditoria[/api/auditoria/politicas] PASSED       [ 90%]
+tests/test_api.py::test_auditoria[/api/auditoria/bitacora] PASSED        [ 92%]
+tests/test_api.py::test_auditoria[/api/auditoria/accesos] PASSED         [ 94%]
+tests/test_api.py::test_los_accesos_fallidos_quedan_registrados PASSED   [ 96%]
+tests/test_api.py::test_restablecer_y_desbloquear PASSED                 [ 98%]
+tests/test_api.py::test_parametros PASSED                                [100%]
+
+============================== warnings summary ===============================
+<venv>\Lib\site-packages\fastapi\testclient.py:1
+  <venv>\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 8 durations =============================
+4.86s call     tests/test_api.py::test_reportes
+3.21s call     tests/test_api.py::test_dashboard[consumo]
+2.85s call     tests/test_api.py::test_cinco_fallos_bloquean_la_cuenta
+2.24s call     tests/test_api.py::test_dashboard[volumetrico]
+2.09s call     tests/test_api.py::test_estaciones_y_movimientos
+1.83s call     tests/test_api.py::test_cerrar_sesion_revoca_el_token
+1.74s call     tests/test_api.py::test_cuenta_desactivada_pierde_la_sesion
+1.74s setup    tests/test_api.py::test_cuenta_desactivada_pierde_la_sesion
+======================= 54 passed, 1 warning in 36.67s ========================
+exit=0

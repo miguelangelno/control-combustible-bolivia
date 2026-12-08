@@ -1,0 +1,28 @@
+groups:
+  - name: infraestructura-y-oracle
+    rules:
+      - alert: OracleSinRespuesta
+        expr: oracledb_up == 0 or up{job="oracle"} == 0
+        for: 2m
+        labels: { severidad: critica }
+        annotations: { resumen: "La instancia Oracle no responde al monitoreo." }
+      - alert: TablespaceCasiLleno
+        expr: oracledb_tablespace_used_percent > 85
+        for: 10m
+        labels: { severidad: alta }
+        annotations: { resumen: "Tablespace {{ $labels.tablespace }} por encima del 85 %." }
+      - alert: DiscoCasiLleno
+        expr: 100 * (1 - node_filesystem_avail_bytes{fstype=~"ext4|xfs|overlay"} / node_filesystem_size_bytes{fstype=~"ext4|xfs|overlay"}) > 85
+        for: 10m
+        labels: { severidad: alta }
+        annotations: { resumen: "Disco {{ $labels.mountpoint }} por encima del 85 %." }
+      - alert: MemoriaCasiAgotada
+        expr: 100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) > 92
+        for: 5m
+        labels: { severidad: alta }
+        annotations: { resumen: "Memoria del servidor por encima del 92 %." }
+      - alert: CpuSostenida
+        expr: 100 * (1 - avg(rate(node_cpu_seconds_total{mode="idle"}[5m]))) > 90
+        for: 10m
+        labels: { severidad: media }
+        annotations: { resumen: "CPU del servidor por encima del 90 % durante 10 minutos." }

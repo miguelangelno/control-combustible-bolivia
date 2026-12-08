@@ -1,0 +1,313 @@
+# =====================================================================
+#  Sistema inteligente de control y análisis del abastecimiento de
+#  combustibles - Orquestación de contenedores
+#
+#  Redes (segmentación, ISO 27002:2022 8.22):
+#    red_bd        Oracle + backend + exportador Oracle. Red interna (sin
+#                  salida ni entrada externa) y subred fija: el listener
+#                  solo acepta nodos de esta subred (sqlnet.ora).
+#    red_web       proxy web (Caddy) + backend.
+#    red_monitoreo Prometheus, Grafana y exportadores.
+#    red_admin     solo la puerta de administración, cuando se enciende.
+#  La base NO publica puertos: Docker permite que otras redes alcancen un
+#  puerto publicado, lo que rompería la segmentación. El acceso desde el
+#  host (SQL Developer, pruebas) se abre bajo demanda con el perfil "admin"
+#  y siempre en 127.0.0.1. El único servicio expuesto hacia fuera es el
+#  proxy web.
+#
+#  Secretos: archivos en ./secrets (fuera de Git) montados en /run/secrets.
+#  Uso:   docker compose up -d --build              (base + aplicación)
+#         docker compose --profile monitoreo up -d  (añade monitoreo)
+#         docker compose --profile admin up -d acceso-bd   (abre 127.0.0.1:1530)
+#         docker compose --profile admin rm -sf acceso-bd  (lo cierra)
+# =====================================================================
+name: tbd-combustible
+
+x-registro: &registro
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  oracle:
+    build:
+      context: ./docker/oracle
+    image: tbd-combustible/oracle:26ai
+    container_name: tbd-oracle
+    hostname: oracle-bd
+    environment:
+      TZ: ${TZ:-America/La_Paz}
+      RED_BD_SUBRED: 10.89.10.0/24
+    secrets:
+      - source: oracle_pwd
+        target: oracle_pwd
+      - source: cuentas_bd
+        target: cuentas_bd.env
+    volumes:
+      - oradata:/opt/oracle/oradata
+      - respaldos:/opt/oracle/backup
+      - ./db:/opt/proyecto/db:ro
+    networks:
+      red_bd:
+        ipv4_address: 10.89.10.10
+        aliases: [oracle-bd]
+    mem_limit: ${ORACLE_MEMORIA:-4g}
+    shm_size: 1g
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/oracle/checkDBStatus.sh >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 20s
+      retries: 5
+      start_period: 120s
+    restart: unless-stopped
+    logging: *registro
+
+  backend:
+    build:
+      context: ./backend
+    image: tbd-combustible/api:1.0
+    container_name: tbd-api
+    environment:
+      TZ: ${TZ:-America/La_Paz}
+      BD_DSN: oracle-bd:1521/FREEPDB1
+      BD_CLAVE_APP_ARCHIVO: /run/secrets/pwd_app
+      BD_CLAVE_DASH_ARCHIVO: /run/secrets/pwd_dash
+      BD_CLAVE_AUD_ARCHIVO: /run/secrets/pwd_aud
+      JWT_SECRETO_ARCHIVO: /run/secrets/jwt_secreto
+      # false solo para HTTP en 127.0.0.1; el despliegue con TLS la activa
+      COOKIE_SEGURA: ${COOKIE_SEGURA:-false}
+      SESION_MINUTOS: ${SESION_MINUTOS:-30}
+      DOCS_HABILITADA: ${DOCS_HABILITADA:-false}
+    secrets:
+      - pwd_app
+      - pwd_dash
+      - pwd_aud
+      - jwt_secreto
+    depends_on:
+      oracle:
+        condition: service_healthy
+    networks: [red_bd, red_web]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    pids_limit: 200
+    restart: unless-stopped
+    logging: *registro
+
+  web:
+    image: caddy:2.10-alpine
+    container_name: tbd-web
+    environment:
+      WEB_DOMINIO: ${WEB_DOMINIO:-:80}
+    volumes:
+      - ./docker/web/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./frontend:/srv:ro
+      - caddy_datos:/data
+      - caddy_config:/config
+    ports:
+      - "127.0.0.1:${WEB_PUERTO_LOCAL:-8088}:80"
+    depends_on:
+      - backend
+    networks: [red_web]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
+    restart: unless-stopped
+    logging: *registro
+
+  # ------------------------------------------------------------------
+  # Puerta de administración (perfil "admin"): reenvía 127.0.0.1:1530 al
+  # listener solo mientras un administrador la necesita.
+  # ------------------------------------------------------------------
+  acceso-bd:
+    image: caddy:2.10-alpine
+    container_name: tbd-acceso-bd
+    profiles: [admin]
+    command: ["nc", "-lk", "-p", "1521", "-e", "nc", "10.89.10.10", "1521"]
+    user: "65534:65534"
+    init: true
+    ports:
+      - "127.0.0.1:${ORACLE_PUERTO_LOCAL:-1530}:1521"
+    depends_on:
+      oracle:
+        condition: service_healthy
+    networks: [red_admin, red_bd]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 64m
+    pids_limit: 100
+    restart: "no"
+    logging: *registro
+
+  # ------------------------------------------------------------------
+  # Monitoreo (perfil "monitoreo"): Prometheus + Grafana + exportadores
+  # ------------------------------------------------------------------
+  exportador-oracle:
+    image: container-registry.oracle.com/database/observability-exporter:2.0.2
+    container_name: tbd-exportador-oracle
+    profiles: [monitoreo]
+    command: ["--config.file=/run/secrets/exportador_oracle.yaml", "--log.disable=1"]
+    secrets:
+      - exportador_oracle.yaml
+    volumes:
+      - ./docker/monitoreo/oracle-metricas.toml:/etc/exportador/oracle-metricas.toml:ro
+    depends_on:
+      oracle:
+        condition: service_healthy
+    networks: [red_bd, red_monitoreo]
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    restart: unless-stopped
+    logging: *registro
+
+  node-exporter:
+    image: prom/node-exporter:v1.9.1
+    container_name: tbd-node-exporter
+    profiles: [monitoreo]
+    command: ["--path.rootfs=/host"]
+    volumes:
+      - /:/host:ro
+    pid: host
+    networks: [red_monitoreo]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
+    restart: unless-stopped
+    logging: *registro
+
+  cadvisor:
+    image: ghcr.io/google/cadvisor:0.55.1
+    container_name: tbd-cadvisor
+    profiles: [monitoreo]
+    command: ["--docker_only=true", "--housekeeping_interval=15s", "--disable_metrics=disk,tcp,udp,percpu,sched,process,hugetlb,referenced_memory,resctrl,cpuset,advtcp,memory_numa"]
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+    networks: [red_monitoreo]
+    mem_limit: 256m
+    restart: unless-stopped
+    logging: *registro
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    container_name: tbd-prometheus
+    profiles: [monitoreo]
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+    volumes:
+      - ./docker/monitoreo/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./docker/monitoreo/alertas.yml:/etc/prometheus/alertas.yml:ro
+      - prometheus_datos:/prometheus
+    ports:
+      - "127.0.0.1:${PROMETHEUS_PUERTO_LOCAL:-9095}:9090"
+    networks: [red_monitoreo]
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    restart: unless-stopped
+    logging: *registro
+
+  grafana:
+    image: grafana/grafana:12.1.0
+    container_name: tbd-grafana
+    profiles: [monitoreo]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/tableros/oracle.json
+    secrets:
+      - grafana_admin
+    volumes:
+      - ./docker/monitoreo/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./docker/monitoreo/grafana/tableros:/var/lib/grafana/tableros:ro
+      - grafana_datos:/var/lib/grafana
+    ports:
+      - "127.0.0.1:${GRAFANA_PUERTO_LOCAL:-3300}:3000"
+    depends_on:
+      - prometheus
+    networks: [red_monitoreo]
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    restart: unless-stopped
+    logging: *registro
+
+volumes:
+  prometheus_datos:
+    name: tbd-combustible-prometheus
+  grafana_datos:
+    name: tbd-combustible-grafana
+  caddy_datos:
+    name: tbd-combustible-caddy-datos
+  caddy_config:
+    name: tbd-combustible-caddy-config
+  oradata:
+    name: tbd-combustible-oradata
+  respaldos:
+    name: tbd-combustible-respaldos
+
+networks:
+  red_bd:
+    name: tbd-combustible-red-bd
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.89.10.0/24
+  red_web:
+    name: tbd-combustible-red-web
+    ipam:
+      config:
+        - subnet: 10.89.20.0/24
+  red_monitoreo:
+    name: tbd-combustible-red-monitoreo
+    ipam:
+      config:
+        - subnet: 10.89.30.0/24
+  red_admin:
+    name: tbd-combustible-red-admin
+    ipam:
+      config:
+        - subnet: 10.89.40.0/24
+
+secrets:
+  oracle_pwd:
+    file: ./secrets/oracle_pwd
+  cuentas_bd:
+    file: ./secrets/cuentas_bd.env
+  pwd_app:
+    file: ./secrets/pwd_app
+  pwd_dash:
+    file: ./secrets/pwd_dash
+  pwd_aud:
+    file: ./secrets/pwd_aud
+  jwt_secreto:
+    file: ./secrets/jwt_secreto
+  grafana_admin:
+    file: ./secrets/grafana_admin
+  exportador_oracle.yaml:
+    file: ./secrets/exportador_oracle.yaml
