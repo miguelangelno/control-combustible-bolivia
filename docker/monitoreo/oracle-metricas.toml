@@ -1,0 +1,132 @@
+# Métricas de Oracle recogidas por la cuenta MON_MONITOR (rol R_MONITOREO):
+# solo vistas v$ y dba_tablespace_*; sin acceso a datos de la aplicación.
+
+[[metric]]
+context = "instancia"
+labels = [ "instance_name", "estado" ]
+metricsdesc = { abierta = "1 si la instancia está OPEN.", segundos_activa = "Segundos desde el arranque." }
+request = '''
+select instance_name, status as estado,
+       case status when 'OPEN' then 1 else 0 end as abierta,
+       round((sysdate - startup_time) * 86400) as segundos_activa
+  from v$instance
+'''
+
+[[metric]]
+context = "sessions"
+labels = [ "status", "type" ]
+metricsdesc = { value = "Sesiones por estado y tipo." }
+request = "select status, type, count(*) as value from v$session group by status, type"
+
+[[metric]]
+context = "conexiones"
+labels = [ "usuario" ]
+metricsdesc = { total = "Conexiones concurrentes por cuenta.", activas = "Sesiones activas por cuenta." }
+request = '''
+select username as usuario, count(*) as total, sum(case status when 'ACTIVE' then 1 else 0 end) as activas
+  from v$session
+ where type = 'USER' and username is not null
+ group by username
+'''
+ignorezeroresult = true
+
+[[metric]]
+context = "resource"
+labels = [ "resource_name" ]
+metricsdesc = { current_utilization = "Uso actual.", limit_value = "Límite configurado en la instancia." }
+request = '''
+select 'sessions' as resource_name, (select count(*) from v$session) as current_utilization,
+       (select to_number(value) from v$parameter where name = 'sessions') as limit_value from dual
+union all
+select 'processes', (select count(*) from v$process),
+       (select to_number(value) from v$parameter where name = 'processes') from dual
+'''
+
+[[metric]]
+context = "activity"
+labels = [ "name" ]
+metricsdesc = { total = "Contadores acumulados de v$sysstat." }
+metricstype = { total = "counter" }
+request = '''
+select name, value as total from v$sysstat
+ where name in ('parse count (total)', 'execute count', 'user commits', 'user rollbacks', 'session logical reads',
+                'physical reads', 'physical writes', 'physical read total bytes', 'physical write total bytes',
+                'physical read total IO requests', 'physical write total IO requests',
+                'CPU used by this session', 'bytes sent via SQL*Net to client', 'bytes received via SQL*Net from client')
+'''
+
+[[metric]]
+context = "wait_time"
+labels = [ "wait_class" ]
+metricsdesc = { time_waited_sec_total = "Tiempo de espera acumulado por clase." }
+metricstype = { time_waited_sec_total = "counter" }
+request = '''
+select wait_class, round(sum(time_waited) / 100, 3) as time_waited_sec_total
+  from v$system_wait_class
+ where wait_class <> 'Idle'
+ group by wait_class
+'''
+ignorezeroresult = true
+
+[[metric]]
+context = "evento_espera"
+labels = [ "evento", "clase" ]
+metricsdesc = { segundos = "Tiempo acumulado del evento.", esperas = "Número de esperas." }
+request = '''
+select event as evento, wait_class as clase, round(time_waited_micro / 1e6, 3) as segundos, total_waits as esperas
+  from v$system_event
+ where wait_class <> 'Idle'
+ order by time_waited_micro desc
+ fetch first 10 rows only
+'''
+ignorezeroresult = true
+
+[[metric]]
+context = "tablespace"
+labels = [ "tablespace", "type" ]
+metricsdesc = { bytes = "Bytes usados.", max_bytes = "Bytes máximos.", used_percent = "Porcentaje usado." }
+request = '''
+select m.tablespace_name as tablespace, t.contents as type,
+       m.used_space * t.block_size as bytes, m.tablespace_size * t.block_size as max_bytes, m.used_percent
+  from dba_tablespace_usage_metrics m
+  join dba_tablespaces t on t.tablespace_name = m.tablespace_name
+'''
+
+[[metric]]
+context = "memoria"
+labels = [ "area" ]
+metricsdesc = { bytes = "Memoria de la instancia." }
+request = '''
+select 'SGA' as area, sum(value) as bytes from v$sga
+union all
+select 'PGA asignada', value from v$pgastat where name = 'total PGA allocated'
+'''
+
+[[metric]]
+context = "sistema"
+labels = [ "nombre" ]
+metricsdesc = { valor = "Indicadores de rendimiento del último minuto en la PDB (v$con_sysmetric)." }
+request = '''
+select metric_name as nombre, max(value) as valor
+  from v$con_sysmetric
+ where metric_name in ('CPU Usage Per Sec', 'Database CPU Time Ratio', 'Average Active Sessions',
+                       'Buffer Cache Hit Ratio', 'SQL Service Response Time', 'User Transaction Per Sec')
+ group by metric_name
+'''
+ignorezeroresult = true
+
+[[metric]]
+context = "top_sql"
+labels = [ "sql_id", "texto" ]
+metricsdesc = { segundos = "Tiempo total.", cpu_segundos = "CPU total.", lecturas_logicas = "Buffer gets.", lecturas_disco = "Lecturas físicas.", ejecuciones = "Ejecuciones.", ms_por_ejecucion = "Tiempo medio." }
+request = '''
+select sql_id, substr(regexp_replace(sql_text, '[[:space:]]+', ' '), 1, 80) as texto,
+       round(elapsed_time / 1e6, 3) as segundos, round(cpu_time / 1e6, 3) as cpu_segundos,
+       buffer_gets as lecturas_logicas, disk_reads as lecturas_disco, executions as ejecuciones,
+       round(elapsed_time / 1000 / greatest(executions, 1), 3) as ms_por_ejecucion
+  from v$sqlstats
+ order by elapsed_time desc
+ fetch first 15 rows only
+'''
+ignorezeroresult = true
+scrapeinterval = "60s"

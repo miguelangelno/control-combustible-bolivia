@@ -1,0 +1,40 @@
+# Proxy web: único punto de entrada. Sirve la interfaz y reenvía /api al backend.
+# Con WEB_DOMINIO=:80 trabaja en HTTP (solo local); con un dominio público,
+# Caddy obtiene y renueva el certificado TLS y redirige HTTP a HTTPS.
+{
+	admin off
+}
+
+{$WEB_DOMINIO::80} {
+	encode gzip
+	header {
+		X-Content-Type-Options nosniff
+		-Server
+		# El navegador solo la aplica sobre HTTPS (despliegue en la nube)
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+	}
+	request_body {
+		max_size 64KB
+	}
+
+	handle /api/* {
+		reverse_proxy backend:8000
+	}
+
+	handle {
+		header {
+			Content-Security-Policy "default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+			X-Frame-Options DENY
+			Referrer-Policy no-referrer
+			Permissions-Policy "camera=(), microphone=(), geolocation=()"
+			Cache-Control no-cache
+		}
+		root * /srv
+		file_server
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}
