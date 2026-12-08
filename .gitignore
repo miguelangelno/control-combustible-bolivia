@@ -1,0 +1,40 @@
+# --- Secretos y configuración local (NUNCA versionar) ---
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+id_rsa*
+*.ppk
+
+# --- Respaldos y volcados de base de datos ---
+backups/
+*.dmp
+*.dbf
+*.bkp
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# --- Node / herramientas ---
+node_modules/
+
+# --- Registros y temporales ---
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+
+# --- IDE ---
+.idea/
+.vscode/
+*.swp
+
+# --- Informes en Word/PDF (se entregan por separado) ---
+/Informe*.docx
+/Informe*.pdf
