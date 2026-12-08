@@ -1,0 +1,38 @@
+# Evidencia 7a - Persistencia en la nube: contenedor Oracle destruido y recreado (2026-12-08 17:21)
+>> Deteniendo la aplicación para congelar los datos
+ Container tbd-api Stopping 
+ Container tbd-api Stopped 
+>> Eliminando y recreando el contenedor Oracle (el volumen se conserva)
+ Container tbd-oracle Recreate 
+ Container tbd-oracle Recreated 
+ Container tbd-oracle Starting 
+ Container tbd-oracle Started 
+
+TABLA                                  ANTES        DESPUÉS
+ALERTA_FRAUDE                            377             377
+AUDITORIA_OPERACION                     5516            5516
+CARGA_BIDON                             1043            1043
+CATEGORIA_VEHICULO                         8               8
+DESPACHO_YPFB                            352             352
+HUELLA_DIGITAL                          1528            1528
+INSPECCION_ANH                            90              90
+LITROS_TOTALES                    3250488.74      3250488.74
+LOCALIDAD                                 19              19
+MEDICION_TANQUE                        15691           15691
+MODELO_VEHICULO                           40              40
+PERSONA                                 1337            1337
+PLANTA_YPFB                                5               5
+PRECIO_COMBUSTIBLE                         9               9
+RECLAMO_CALIDAD                          165             165
+REGLA_NEGOCIO                             15              15
+ROL                                        4               4
+SUBVENCION_VEHICULO                    12168           12168
+SUCURSAL                                  30              30
+SURTIDOR                                 161             161
+TANQUE_ESTACION                           71              71
+TRANSACCION_CARGA                      76954           76954
+USUARIO_SISTEMA                           37              37
+VEHICULO                                1650            1650
+
+Contenedor anterior: 08f62b0c4d0f   contenedor nuevo: 5b5ed5ad76a1
+CONFORME: contenedor recreado y datos idénticos (23 tablas + control de litros).

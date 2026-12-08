@@ -1,0 +1,12 @@
+# Evidencia 3 - Docker funcionando
+Cliente 29.10.1 / Servidor 29.10.1
+Docker Compose version v5.8.1
+NAME                    IMAGE                                                                     STATUS                    PORTS
+tbd-api                 tbd-combustible/api:1.0                                                   Up 14 minutes (healthy)   8000/tcp
+tbd-cadvisor            ghcr.io/google/cadvisor:0.55.1                                            Up 14 minutes (healthy)   8080/tcp
+tbd-exportador-oracle   container-registry.oracle.com/database/observability-exporter:2.0.2       Up 14 minutes             9161/tcp
+tbd-grafana             grafana/grafana:12.1.0                                                    Up 14 minutes             127.0.0.1:3300->3000/tcp
+tbd-node-exporter       prom/node-exporter:v1.9.1                                                 Up 14 minutes             9100/tcp
+tbd-oracle              sha256:1db3a45436b132ff50fc84dc5db4cd49941cc3e4a8ab202c547e38e3c8ed7ce1   Up 17 minutes (healthy)   1521/tcp
+tbd-prometheus          prom/prometheus:v3.5.0                                                    Up 14 minutes             127.0.0.1:9095->9090/tcp
+tbd-web                 caddy:2.10-alpine                                                         Up 14 minutes             0.0.0.0:80->80/tcp, [::]:80->80/tcp, 0.0.0.0:443->443/tcp, [::]:443->443/tcp, 0.0.0.0:443->443/udp, [::]:443->443/udp, 2019/tcp

@@ -1,0 +1,17 @@
+# Evidencia 2 - SO y recursos del servidor (2026-12-08 21:18 UTC)
++ lsb_release -a
+Distributor ID:	Ubuntu
+Description:	Ubuntu 24.04.5 LTS
+Release:	24.04
+Codename:	noble
++ nproc
+2
++ free -h
+               total        used        free      shared  buff/cache   available
+Mem:           7.6Gi       3.1Gi       155Mi       1.5Gi       6.1Gi       4.5Gi
+Swap:          3.0Gi        64Ki       3.0Gi
++ df -h /
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root        58G   35G   23G  62% /
++ uptime
+ 21:18:55 up 19 min,  1 user,  load average: 0.27, 0.19, 0.28

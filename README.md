@@ -79,13 +79,15 @@ Detalle en el [manual técnico](docs/14_manual_tecnico.md) y el
 
 Estas tareas requieren cuentas, pagos o autoría personal y **no están hechas**:
 
-- [ ] Contratar el servidor en la nube, desplegar y recolectar las diez
-      evidencias de [09_despliegue_cloud.md](docs/09_despliegue_cloud.md).
+- [x] Desplegar en la nube (AWS EC2, <https://18-224-196-32.sslip.io>) y
+      recolectar las evidencias de [09_despliegue_cloud.md](docs/09_despliegue_cloud.md)
+      en [evidencias/cloud](evidencias/cloud). Falta la evidencia 8 (cuenta SSH
+      de cada integrante) y el comprobante del gasto de comprobación.
 - [x] Publicar el proyecto en GitHub.
 - [ ] Cada integrante contribuye con su propia cuenta
       ([CONTRIBUTING.md](CONTRIBUTING.md)).
-- [ ] Descargar y ejecutar Oracle DBSAT
-      ([10_seguridad.md](docs/10_seguridad.md#6-oracle-dbsat)).
+- [x] Oracle DBSAT: no ejecutable sin contrato de soporte de Oracle; sus áreas se
+      cubren con las pruebas propias ([10_seguridad.md](docs/10_seguridad.md#6-oracle-dbsat)).
 - [ ] Preparar la defensa individual con
       [02_desafios_defensa.sql](db/consultas/02_desafios_defensa.sql).
 

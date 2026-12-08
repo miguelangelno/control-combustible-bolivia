@@ -170,16 +170,16 @@ docker cp tbd-oracle:/opt/oracle/backup ./respaldo-externo
 
 | N.º | Demostración exigida | Evidencia sugerida | Estado |
 |---|---|---|---|
-| 1 | Servidor operativo | Captura de la consola del proveedor con la instancia *Running* | Pendiente |
-| 2 | SO y recursos | Salida de `lsb_release -a; nproc; free -h; df -h` | Pendiente |
-| 3 | Docker funcionando | `docker version` y `docker compose ps` | Pendiente |
-| 4 | Oracle desplegado | `docker compose exec oracle sqlplus / as sysdba` → `select banner_full from v$version;` | Pendiente |
-| 5 | Conectividad remota segura | Túnel SSH + SQL Developer conectado; `nmap -p 1521,1530 <IP>` mostrando puertos cerrados, también con la puerta de administración encendida | Pendiente |
-| 6 | Aplicación desde Internet | Navegador en `https://<dominio>` desde otra red | Pendiente |
-| 7 | Persistencia | Salida de `probar_persistencia.sh` en el servidor y tras `reboot` | Pendiente (probado en local) |
+| 1 | Servidor operativo | Captura de la consola del proveedor con la instancia *Running* | Conforme: [ev01](../evidencias/cloud/ev01_instancia_running.png), [IP fija](../evidencias/cloud/ev01b_ip_elastica.png) |
+| 2 | SO y recursos | Salida de `lsb_release -a; nproc; free -h; df -h` | Conforme: [02_so_recursos.txt](../evidencias/cloud/02_so_recursos.txt) |
+| 3 | Docker funcionando | `docker version` y `docker compose ps` | Conforme: [03_docker.txt](../evidencias/cloud/03_docker.txt) |
+| 4 | Oracle desplegado | `docker compose exec oracle sqlplus / as sysdba` → `select banner_full from v$version;` | Conforme: [04_oracle.txt](../evidencias/cloud/04_oracle.txt) |
+| 5 | Conectividad remota segura | Túnel SSH + SQL Developer conectado; `nmap -p 1521,1530 <IP>` mostrando puertos cerrados, también con la puerta de administración encendida | Conforme con la puerta de administración apagada: [05_puertos_red.txt](../evidencias/cloud/05_puertos_red.txt), [reglas](../evidencias/cloud/ev05_reglas_entrada.png) |
+| 6 | Aplicación desde Internet | Navegador en `https://<dominio>` desde otra red | Conforme: [web](../evidencias/cloud/ev06_aplicacion_web.png), [celular](../evidencias/cloud/ev06b_aplicacion_celular.png) |
+| 7 | Persistencia | Salida de `probar_persistencia.sh` en el servidor y tras `reboot` | Conforme: [07a](../evidencias/cloud/07a_persistencia_recrear.txt), [07b](../evidencias/cloud/07b_persistencia_reinicio.txt) |
 | 8 | Acceso colaborativo | `last` / `journalctl -u ssh` con los usuarios de los integrantes | Pendiente |
-| 9 | Disponibilidad | Gráfica de Grafana/Prometheus del periodo de evaluación | Pendiente |
-| 10 | Costo | Captura de la facturación y del presupuesto con alertas | Pendiente |
+| 9 | Disponibilidad | Gráfica de Grafana/Prometheus del periodo de evaluación | Parcial: [ev09](../evidencias/cloud/ev09_grafana.png) (repetir al final de la evaluación) |
+| 10 | Costo | Captura de la facturación y del presupuesto con alertas | Conforme: [ev10](../evidencias/cloud/ev10_presupuesto.png) |
 
 Guarde las capturas en `evidencias/cloud/` **tapando IP privadas de los
 integrantes, identificadores de cuenta y datos de pago**.

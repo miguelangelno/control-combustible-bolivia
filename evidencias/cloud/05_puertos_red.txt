@@ -1,0 +1,50 @@
+# Evidencia 5 - Puertos vistos desde Internet (prueba TCP desde otra red, 2026-12-08 17:19)
+# Host 18.224.196.32
+22/tcp ABIERTO
+80/tcp ABIERTO
+443/tcp ABIERTO
+1521/tcp cerrado/filtrado
+1530/tcp cerrado/filtrado
+3000/tcp cerrado/filtrado
+3300/tcp cerrado/filtrado
+5500/tcp cerrado/filtrado
+8088/tcp cerrado/filtrado
+9090/tcp cerrado/filtrado
+9095/tcp cerrado/filtrado
+9100/tcp cerrado/filtrado
+9161/tcp cerrado/filtrado
+
+# Nota: 22/tcp solo acepta conexiones desde la IP del equipo (grupo de seguridad AWS).
+
+# Cortafuegos del servidor (ufw)
+Status: active
+Logging: on (low)
+Default: deny (incoming), allow (outgoing), deny (routed)
+New profiles: skip
+
+To                         Action      From
+--                         ------      ----
+22/tcp (OpenSSH)           ALLOW IN    Anywhere                  
+80/tcp                     ALLOW IN    Anywhere                  
+443                        ALLOW IN    Anywhere                  
+22/tcp (OpenSSH (v6))      ALLOW IN    Anywhere (v6)             
+80/tcp (v6)                ALLOW IN    Anywhere (v6)             
+443 (v6)                   ALLOW IN    Anywhere (v6)             
+
+
+# Puertos escuchando en el servidor
+State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess                                                
+LISTEN 0      4096         0.0.0.0:443       0.0.0.0:*    users:(("docker-proxy",pid=5507,fd=8))                
+LISTEN 0      4096         0.0.0.0:22        0.0.0.0:*    users:(("sshd",pid=1192,fd=3),("systemd",pid=1,fd=90))
+LISTEN 0      4096         0.0.0.0:80        0.0.0.0:*    users:(("docker-proxy",pid=5493,fd=8))                
+LISTEN 0      4096       127.0.0.1:3300      0.0.0.0:*    users:(("docker-proxy",pid=5120,fd=8))                
+LISTEN 0      4096   127.0.0.53%lo:53        0.0.0.0:*    users:(("systemd-resolve",pid=378,fd=15))             
+LISTEN 0      4096       127.0.0.1:9095      0.0.0.0:*    users:(("docker-proxy",pid=5038,fd=8))                
+LISTEN 0      4096      127.0.0.54:53        0.0.0.0:*    users:(("systemd-resolve",pid=378,fd=17))             
+LISTEN 0      4096            [::]:443          [::]:*    users:(("docker-proxy",pid=5515,fd=8))                
+LISTEN 0      4096            [::]:22           [::]:*    users:(("sshd",pid=1192,fd=4),("systemd",pid=1,fd=91))
+LISTEN 0      4096            [::]:80           [::]:*    users:(("docker-proxy",pid=5498,fd=8))                
+
+# Prueba web
+https://18-224-196-32.sslip.io -> HTTP 200, verificacion TLS=0
+{"estado":"ok","bd":"ok","version":"1.0.0"}

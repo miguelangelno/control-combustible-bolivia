@@ -1,0 +1,28 @@
+# Evidencia 7b - Persistencia tras reiniciar el servidor completo (2026-12-08 17:22)
+## Antes del reinicio
+2026-12-08 20:59:07
+TRANSACCION_CARGA 76954
+LITROS_TOTALES 3250488.74
+AUDITORIA_OPERACION 5516
+USUARIO_SISTEMA 37
+
+## Despues del reinicio (servidor encendido desde:)
+2026-12-08 21:22:33
+TRANSACCION_CARGA 76954
+LITROS_TOTALES 3250488.74
+AUDITORIA_OPERACION 5516
+USUARIO_SISTEMA 37
+
+## Contenedores levantados automaticamente
+NAME                    STATUS
+tbd-api                 Up 45 seconds (healthy)
+tbd-cadvisor            Up 45 seconds (healthy)
+tbd-exportador-oracle   Up 45 seconds
+tbd-grafana             Up 45 seconds
+tbd-node-exporter       Up 45 seconds
+tbd-oracle              Up 45 seconds (healthy)
+tbd-prometheus          Up 45 seconds
+tbd-web                 Up 45 seconds
+
+## Web
+{"estado":"ok","bd":"ok","version":"1.0.0"}

@@ -84,9 +84,33 @@ en cada paquete (`pkg_contexto.pr_exigir_rol`, `pr_exigir_sucursal`).
 
 ## 6. Oracle DBSAT
 
-DBSAT no se incluye en el repositorio: se descarga de Oracle (puede requerir
-cuenta) y **su ejecución queda pendiente del equipo**. No se verificó aquí su
-compatibilidad con la versión *Free* usada.
+**Estado: no ejecutable por falta de contrato de soporte.** El 8 de diciembre
+de 2026 el equipo intentó descargar DBSAT 26.1 desde la página oficial de Oracle.
+La descarga se publica en My Oracle Support y, después de crear la cuenta de
+Oracle e iniciar sesión, el portal exige registrar un identificador de soporte
+(*User group ID*, *Subscription ID* o *Registration key*), que solo se entrega a
+clientes con contrato vigente. El equipo no lo tiene, por lo que DBSAT no pudo
+ejecutarse.
+
+Las áreas que DBSAT evalúa se cubren con las verificaciones propias del proyecto,
+todas conformes (33 pruebas en la base y 19 controles en el servidor):
+
+| Área que revisa DBSAT | Control equivalente | Pruebas |
+|---|---|---|
+| Cuentas de usuario | C01, C03 | S01, S13–S16 |
+| Privilegios y roles | C02, C05 | S02–S12, S24 |
+| Control de autorización y acceso fino | C06, C08 | S03–S05, S08–S10; pytest |
+| Auditoría | C09, C10 | S21–S28, S31–S33 |
+| Protección de datos | C08, C15 | S08; H16–H18 |
+| Configuración de la base | C13 | S15–S18 |
+| Configuración de red | C07 | S19; H01–H04, H19; [evidencia en la nube](../evidencias/cloud/05_puertos_red.txt) |
+| Sistema operativo y contenedores | C14 | H13–H15 |
+
+Cada prueba intenta la acción prohibida y comprueba el rechazo. Las mejoras que
+DBSAT podría sugerir y que no aplican a Oracle Free o a un solo nodo figuran en
+los riesgos residuales (sección 5).
+
+Procedimiento previsto si en el futuro se obtiene acceso:
 
 1. Descargar y descomprimir DBSAT en una carpeta fuera del repositorio.
 2. Con la solución en marcha:
