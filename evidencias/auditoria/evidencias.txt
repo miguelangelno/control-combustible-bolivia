@@ -1,0 +1,149 @@
+Evidencias de auditoría - 2026-12-03 06:51:24 - PDB FREEPDB1
+
+>> Generando eventos
+   1. Inicio y cierre de sesión (DASH_LECTOR)
+   2. Intento de autenticación fallido (OPE_ESTACION01) y acceso correcto posterior
+   3. Inserción, actualización y eliminación sobre tablas críticas (se revierten)
+   4. Cambio de estructura (tabla temporal de evidencia)
+   5. Alta de usuario, asignación y retiro de privilegios, baja
+   6. Actividad administrativa (cambio de perfil de contraseñas, sin variar valores)
+   7. Acceso a información sensible (cuentas de la aplicación)
+
+== 1-2. Sesiones e intentos fallidos (rc 1017 = credencial inválida)
+
+CUANDO       QUIEN                          CLIENTE              ACCION         OBJETO                               RC POLITICA                           EQUIPO
+------------ ------------------------------ -------------------- -------------- -------------------------------- ------ ---------------------------------- ------------
+06:51:24.79  DASH_LECTOR                                         LOGON                                                0 POL_COMB_SESIONES                  oracle-bd
+06:51:24.81  DASH_LECTOR                                         LOGOFF                                               0 POL_COMB_SESIONES                  oracle-bd
+06:51:25.89  OPE_ESTACION01                                      LOGON                                             1017 ORA_LOGIN_LOGOUT, POL_COMB_SESIONE oracle-bd
+06:51:25.98  OPE_ESTACION01                                      LOGON                                                0 POL_COMB_SESIONES                  oracle-bd
+06:51:25.99  OPE_ESTACION01                                      LOGOFF                                               0 POL_COMB_SESIONES                  oracle-bd
+
+5 rows selected.
+
+
+Rollback complete.
+
+
+== 3. INSERT / UPDATE / DELETE sobre tablas críticas
+
+CUANDO       QUIEN                          CLIENTE              ACCION         OBJETO                               RC POLITICA                           EQUIPO
+------------ ------------------------------ -------------------- -------------- -------------------------------- ------ ---------------------------------- ------------
+06:51:26.12  COMBUSTIBLE (vía DBA_ADMIN)    evidencia.auditoria  INSERT         COMBUSTIBLE.SURTIDOR                  0 POL_COMB_DML_CRITICO, POL_COMB_DBA oracle-bd
+06:51:26.12  COMBUSTIBLE (vía DBA_ADMIN)    evidencia.auditoria  UPDATE         COMBUSTIBLE.SURTIDOR                  0 POL_COMB_DBA, POL_COMB_DML_CRITICO oracle-bd
+06:51:26.13  COMBUSTIBLE (vía DBA_ADMIN)    evidencia.auditoria  DELETE         COMBUSTIBLE.SURTIDOR                  0 POL_COMB_DBA, POL_COMB_DML_CRITICO oracle-bd
+
+3 rows selected.
+
+
+Rollback complete.
+
+
+== 4. Cambios de estructura
+
+CUANDO       QUIEN                          CLIENTE              ACCION         OBJETO                               RC POLITICA                           EQUIPO
+------------ ------------------------------ -------------------- -------------- -------------------------------- ------ ---------------------------------- ------------
+06:51:26.31  COMBUSTIBLE (vía DBA_ADMIN)    evidencia.auditoria  CREATE TABLE   COMBUSTIBLE.EVD_AUDITORIA             0 POL_COMB_ESQUEMA_DDL, POL_COMB_DBA oracle-bd
+06:51:26.41  COMBUSTIBLE (vía DBA_ADMIN)    evidencia.auditoria  ALTER TABLE    COMBUSTIBLE.EVD_AUDITORIA             0 POL_COMB_ESQUEMA_DDL, POL_COMB_DBA oracle-bd
+06:51:26.74  COMBUSTIBLE (vía DBA_ADMIN)    evidencia.auditoria  DROP TABLE     COMBUSTIBLE.EVD_AUDITORIA             0 POL_COMB_ESQUEMA_DDL, POL_COMB_DBA oracle-bd
+
+3 rows selected.
+
+
+Rollback complete.
+
+
+== 5. Usuarios y privilegios
+
+CUANDO       QUIEN                          CLIENTE              ACCION         OBJETO                               RC POLITICA                           EQUIPO
+------------ ------------------------------ -------------------- -------------- -------------------------------- ------ ---------------------------------- ------------
+06:51:26.89  DBA_ADMIN                      evidencia.auditoria  CREATE USER    .TST_AUDITORIA                        0 ORA_ACCOUNT_MGMT, ORA_CIS_RECOMMEN oracle-bd
+06:51:26.90  DBA_ADMIN                      evidencia.auditoria  GRANT          TST_AUDITORIA                         0 POL_COMB_DBA, ORA_ACCOUNT_MGMT, OR oracle-bd
+06:51:26.92  DBA_ADMIN                      evidencia.auditoria  REVOKE         TST_AUDITORIA                         0 POL_COMB_DBA, ORA_ACCOUNT_MGMT, OR oracle-bd
+06:51:27.36  DBA_ADMIN                      evidencia.auditoria  DROP USER      .TST_AUDITORIA                        0 ORA_ACCOUNT_MGMT, ORA_CIS_RECOMMEN oracle-bd
+
+4 rows selected.
+
+
+Rollback complete.
+
+
+== 6. Actividad administrativa
+
+CUANDO       QUIEN                          CLIENTE              ACCION         OBJETO                               RC POLITICA                           EQUIPO
+------------ ------------------------------ -------------------- -------------- -------------------------------- ------ ---------------------------------- ------------
+06:51:27.52  DBA_ADMIN                      evidencia.auditoria  ALTER PROFILE  .PF_COMB_PERSONAL                     0 ORA_SECURECONFIG, ORA_CIS_RECOMMEN oracle-bd
+
+1 row selected.
+
+
+Rollback complete.
+
+
+== 7. Acceso a información sensible
+
+CUANDO       QUIEN                          CLIENTE              ACCION         OBJETO                               RC POLITICA                           EQUIPO
+------------ ------------------------------ -------------------- -------------- -------------------------------- ------ ---------------------------------- ------------
+06:51:27.62  AUD_LECTOR                     evidencia.auditoria  SELECT         COMBUSTIBLE.V_USUARIO_SISTEMA         0 POL_COMB_LECTURA_SENSIBLE          oracle-bd
+
+1 row selected.
+
+
+Rollback complete.
+
+
+== Sentencia completa registrada (ejemplo: la inserción del punto 3)
+
+INSERT INTO surtidor (id_sucursal, numero, tipo_combustible)
+
+SELECT MIN(id_sucursal), 99, 'GASOLINA' FROM sucursal
+
+
+
+== Bitácora funcional (qué fila cambió y con qué valores)
+
+CUANDO             TABLA                REGISTRO  OPERACION USUARIO_BD                 USUARIO_APP
+------------------ -------------------- --------- --------- -------------------------- ------------------
+03/12 06:51:15     transaccion_carga    287       UPDATE    DBA_ADMIN[COMBUSTIBLE]
+03/12 06:51:15     transaccion_carga    287       DELETE    DBA_ADMIN[COMBUSTIBLE]
+03/12 06:51:12     auditoria_operacion  62        DELETE    DBA_ADMIN[COMBUSTIBLE]
+03/12 06:51:12     auditoria_operacion  62        UPDATE    DBA_ADMIN[COMBUSTIBLE]
+03/12 06:50:52     usuario_sistema      -         UPDATE    APP_COMBUSTIBLE            usuario.inexistent
+                                                                                       e
+
+03/12 06:49:52     usuario_sistema      48        UPDATE    APP_COMBUSTIBLE            admin
+03/12 06:49:52     usuario_sistema      47        UPDATE    APP_COMBUSTIBLE            admin
+03/12 06:49:52     usuario_sistema      46        UPDATE    APP_COMBUSTIBLE            admin
+
+8 rows selected.
+
+
+Rollback complete.
+
+
+== Volumen de la auditoría por política (histórico completo)
+
+POLITICA                                                        EVENTOS   FALLIDOS
+------------------------------------------------------------ ---------- ----------
+ORA_SECURECONFIG                                                  11817         38
+ORA$MANDATORY, ORA_SECURECONFIG                                    2511          1
+POL_COMB_DBA                                                       2005        323
+POL_COMB_LECTURA_SENSIBLE                                          1324          3
+ORA_ACCOUNT_MGMT, ORA_CIS_RECOMMENDATIONS                          1215          0
+POL_COMB_DML_CRITICO                                                785          6
+ORA_CIS_RECOMMENDATIONS                                             676          0
+POL_COMB_ESQUEMA_DDL                                                655         61
+POL_COMB_PRIVILEGIOS_ANY                                            492          0
+POL_COMB_SESIONES                                                   471          0
+POL_COMB_ESQUEMA_DDL, ORA_SECURECONFIG, POL_COMB_PRIVILEGIOS        390          0
+_ANY
+
+ORA_ACCOUNT_MGMT, ORA_CIS_RECOMMENDATIONS, ORA_SECURECONFIG         306          3
+
+12 rows selected.
+
+
+Rollback complete.
+
+
+La protección de estos registros se verifica en db/pruebas/seguridad.sh (S22-S28).

@@ -1,0 +1,202 @@
+Evidencia de monitoreo - 2026-12-03 07:06:10
+
+===== Objetivos de Prometheus =====
+  contenedores   up
+  oracle         up
+  prometheus     up
+  servidor       up
+
+===== A. Infraestructura (última hora) =====
+  Medida                                               actual       promedio        máximo
+  CPU del servidor                                   8.0 %          7.6 %         35.8 %   
+  Memoria RAM usada                               4468.3 MB      4240.7 MB      4614.1 MB  
+  Memoria RAM total                               7791.7 MB      7791.7 MB      7791.7 MB  
+  Almacenamiento usado /dev/sdd                      9.9 %          9.8 %          9.9 %   
+  Almacenamiento usado /dev/sde                     57.5 %         57.5 %         57.5 %   
+  Disco: lectura                                   510.7 KB/s    1325.2 KB/s    8646.7 KB/s
+  Disco: escritura                                  57.9 KB/s    2049.9 KB/s   14769.0 KB/s
+  E/S: lecturas por segundo                          6.4 op/s      45.6 op/s     262.1 op/s
+  E/S: escrituras por segundo                        5.9 op/s     123.3 op/s    1099.9 op/s
+  Red: recepción                                     0.0 KB/s       0.0 KB/s       0.1 KB/s
+  Red: envío                                         1.0 KB/s       1.0 KB/s       1.0 KB/s
+  CPU por contenedor tbd-acceso-bd                   0.3 %          0.4 %          0.5 %   
+  CPU por contenedor tbd-api                        10.0 %          3.8 %         23.8 %   
+  CPU por contenedor tbd-cadvisor                    1.1 %          1.3 %          2.5 %   
+  CPU por contenedor tbd-exportador-oracle           0.1 %          0.3 %          2.2 %   
+  CPU por contenedor tbd-grafana                     0.5 %          1.0 %         12.9 %   
+  CPU por contenedor tbd-node-exporter               0.1 %          0.2 %          0.8 %   
+  CPU por contenedor tbd-oracle                     83.9 %         54.9 %        166.2 %   
+  CPU por contenedor tbd-prometheus                  0.3 %          0.4 %          3.6 %   
+  CPU por contenedor tbd-web                         1.8 %          0.4 %          1.9 %   
+  Memoria por contenedor tbd-acceso-bd               1.6 MB         1.8 MB         2.5 MB  
+  Memoria por contenedor tbd-api                    71.9 MB        63.6 MB       122.0 MB  
+  Memoria por contenedor tbd-cadvisor               39.6 MB        39.6 MB        69.1 MB  
+  Memoria por contenedor tbd-exportador-oracle      58.7 MB        51.4 MB        63.1 MB  
+  Memoria por contenedor tbd-grafana               171.0 MB       194.8 MB       326.4 MB  
+  Memoria por contenedor tbd-node-exporter          20.5 MB        20.7 MB        33.8 MB  
+  Memoria por contenedor tbd-oracle               2413.4 MB      3249.3 MB      5093.1 MB  
+  Memoria por contenedor tbd-prometheus            138.6 MB       162.5 MB       233.6 MB  
+  Memoria por contenedor tbd-web                    43.2 MB        43.1 MB        66.5 MB  
+
+  En Docker Desktop las medidas del servidor corresponden a la máquina virtual
+  que ejecuta los contenedores, no al equipo anfitrión.
+
+===== B. Oracle Database =====
+
+===== 1. Estado de la instancia =====
+
+DATO                               VALOR
+---------------------------------- ------------------------------------------------------------
+Instancia                          FREE - OPEN - ACTIVE
+Versión                            Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop,
+                                   Learn, and Run for Free
+                                   Version 23.26.4.0.0
+
+Arranque                           03/12/2026 06:58
+PDB y modo de apertura             FREEPDB1 - READ WRITE
+Modo de registro                   ARCHIVELOG
+
+===== 2. Sesiones por estado y tipo =====
+
+ESTADO     TIPO           SESIONES
+---------- ------------ ----------
+ACTIVE     BACKGROUND           91
+ACTIVE     USER                  1
+INACTIVE   USER                  9
+
+===== 3. Conexiones concurrentes por cuenta =====
+
+USUARIO                CONEXIONES    ACTIVAS
+---------------------- ---------- ----------
+MON_MONITOR                     4          0
+APP_COMBUSTIBLE                 2          0
+DASH_LECTOR                     2          0
+AUD_LECTOR                      1          0
+SYS                             1          1
+
+===== 4. Utilización de tablespaces =====
+
+TABLESPACE           USADO_MB  MAXIMO_MB  USADO_PCT
+------------------ ---------- ---------- ----------
+TS_COMB_IDX              46.6       3072       1.52
+TS_COMB_AUD               9.7       2048        .47
+TS_COMB_DATOS            23.8       6144        .39
+SYSAUX                  449.6   929407.6        .05
+SYSTEM                  299.8   929247.6        .03
+USERS                     6.1   928954.6          0
+UNDOTBS1                511.3   33554432          0
+TEMP                        0      32768          0
+
+===== 5. Consumo de recursos =====
+
+RECURSO             USO     LIMITE
+------------ ---------- ----------
+sessions            101        322
+processes           106        200
+
+DATO                               VALOR
+---------------------------------- ------------------------------------------------------------
+SGA                                1529 MB
+PGA asignada                       63 MB
+
+METRICA                                      VALOR_ACTUAL UNIDAD
+-------------------------------------------- ------------ ----------------------------------------------------------------
+Average Active Sessions                              .882 Active Sessions
+Buffer Cache Hit Ratio                             99.999 % (LogRead - PhyRead)/LogRead
+CPU Usage Per Sec                                  88.188 CentiSeconds Per Second
+Database CPU Time Ratio                           100.014 % Cpu/DB_Time
+SQL Service Response Time                            .026 CentiSeconds Per Call
+User Transaction Per Sec                           16.145 Transactions Per Second
+
+===== 6. Eventos de espera (sin los de inactividad) =====
+
+CLASE               ESPERAS   SEGUNDOS
+---------------- ---------- ----------
+Other                 71457        4.8
+User I/O              13252        2.7
+Concurrency             692        1.3
+Application             290          1
+Scheduler                98         .9
+Commit                  248         .3
+System I/O              281         .2
+Network               17118         .1
+
+EVENTO                                           CLASE               ESPERAS   SEGUNDOS
+------------------------------------------------ ---------------- ---------- ----------
+enq: CR - block range reuse ckpt                 Other                   590        1.2
+db file sequential read                          User I/O               9182          1
+resmgr:cpu quantum                               Scheduler                98         .9
+library cache lock                               Concurrency              23         .9
+KSV master wait                                  Other                     5         .8
+direct path write                                User I/O                884         .8
+Free private memory to OS                        Other                  1730         .8
+Allocate UGA memory from OS                      Other                 60007         .7
+kupp process wait                                Other                     2         .5
+enq: RO - fast object reuse                      Application             286         .5
+
+===== 7. Operaciones de lectura y escritura (acumulado desde el arranque) =====
+
+CONTADOR                                    TOTAL
+-------------------------------------- ----------
+execute count                              830492
+physical read total IO requests             16114
+physical read total bytes               333942784
+physical reads                              28612
+physical write total IO requests             1165
+physical write total bytes               67194368
+physical writes                              4975
+session logical reads                    24417805
+user commits                                 2423
+user rollbacks                               3250
+
+===== 8. SQL de mayor consumo (CPU) =====
+
+SQL_ID              CPU_S       EJEC LECT_LOGICAS TEXTO
+-------------- ---------- ---------- ------------ --------------------------------------------------------------
+06p9f26crfpkm       41.62        134      1418100 WITH recibido AS (SELECT id_sucursal, SUM(litros) AS litros FR
+3406zh1yu6vks       17.43        134       194295 SELECT s.id_sucursal, s.codigo_anh, s.nombre, s.empresa, s.zon
+4ftkaj1ggnut5       17.32        134       193429 SELECT id_sucursal, codigo_anh, sucursal, tipo_combustible, sa
+5cqzw3v86hf0n          14        134       105104 SELECT id_medicion, fecha_hora, id_tanque, id_sucursal, tipo_c
+gpns63znsrdjd       12.51        134       370587 SELECT CAST(event_timestamp AS DATE)              AS fecha_hor
+2vybu1snb9j5f       12.23        134        33611 SELECT t.id_persona_carga AS id_persona, t.persona_carga AS pe
+annjna5zfzyhd        6.33          2       116353 DECLARE JOBHNDL NUMBER;     BEGIN      :JOBHNDL := SYS.DBMS_DA
+arry5hd8vs6hr        5.23        134       373745 SELECT COUNT(*) FROM (SELECT CAST(event_timestamp AS DATE)
+
+===== 9. SQL con mayor tiempo de ejecución (promedio por ejecución) =====
+
+SQL_ID         MS_POR_EJEC       EJEC    TOTAL_S TEXTO
+-------------- ----------- ---------- ---------- --------------------------------------------------------------
+annjna5zfzyhd       3790.6          2       7.58 DECLARE JOBHNDL NUMBER;     BEGIN      :JOBHNDL := SYS.DBMS_DA
+fhf8upax5cxsz        679.3          7       4.76 BEGIN sys.dbms_auto_report_internal.i_save_report (:rep_ref, :
+0w26sk6t6gq98        640.9          7       4.49 SELECT XMLTYPE(DBMS_REPORT.GET_REPORT_WITH_SUMMARY(:B1 )) FROM
+8f91gw4xw0tkz        588.3          7       4.12 WITH MONITOR_DATA AS ( SELECT * FROM TABLE(GV$(CURSOR( SELECT
+6ct5sgy1fp5ah        323.3          1        .32 call PKG_ALERTAS.PR_EJECUTAR_ANALISIS_JOB (  )
+06p9f26crfpkm        311.9        134      41.79 WITH recibido AS (SELECT id_sucursal, SUM(litros) AS litros FR
+cnq31548hb8un        188.9          1        .19 BEGIN    :c := dbms_spm_internal.auto_purge_sql_plan_baseline;
+1tnktn896mntk        145.2          7       1.02 SELECT /*+ OPT_PARAM('_fix_control' '16391176:1') */ GROUP_TYP
+
+===== 10. SQL que genera más carga (lecturas lógicas totales) =====
+
+SQL_ID         LECT_LOGICAS LECT_FISICAS       EJEC TEXTO
+-------------- ------------ ------------ ---------- --------------------------------------------------------------
+06p9f26crfpkm       1418100          183        134 WITH recibido AS (SELECT id_sucursal, SUM(litros) AS litros FR
+0sxag1kn9r3rq       1008644            0        134 SELECT id_transaccion, fecha_hora, tipo_carga, estado, sucursa
+1y7pbfa7vav1j        561881            0        134 SELECT COUNT(*) FROM (SELECT id_transaccion, fecha_hora, tipo_
+4jpy3a2wxnfjr        553491           10     276586 SELECT ID_REGLA FROM (SELECT ID_REGLA FROM REGLA_NEGOCIO WHERE
+8bc2ax7kpv5xc        553178            0     276586 SELECT VALOR_NUMERICO FROM REGLA_NEGOCIO WHERE ID_REGLA = :B1
+arry5hd8vs6hr        373745         2679        134 SELECT COUNT(*) FROM (SELECT CAST(event_timestamp AS DATE)
+gpns63znsrdjd        370587            0        134 SELECT CAST(event_timestamp AS DATE)              AS fecha_hor
+3406zh1yu6vks        194295            5        134 SELECT s.id_sucursal, s.codigo_anh, s.nombre, s.empresa, s.zon
+
+===== 11. Sentencias de la aplicación con más lecturas lógicas =====
+
+SQL_ID         LECT_LOGICAS       EJEC MS_POR_EJEC TEXTO
+-------------- ------------ ---------- ----------- --------------------------------------------------------------
+06p9f26crfpkm       1418100        134       311.9 WITH recibido AS (SELECT id_sucursal, SUM(litros) AS litros FR
+0sxag1kn9r3rq       1008644        134        14.3 SELECT id_transaccion, fecha_hora, tipo_carga, estado, sucursa
+1y7pbfa7vav1j        561881        134         4.7 SELECT COUNT(*) FROM (SELECT id_transaccion, fecha_hora, tipo_
+4jpy3a2wxnfjr        553164     276575           0 SELECT ID_REGLA FROM (SELECT ID_REGLA FROM REGLA_NEGOCIO WHERE
+8bc2ax7kpv5xc        553158     276576           0 SELECT VALOR_NUMERICO FROM REGLA_NEGOCIO WHERE ID_REGLA = :B1
+arry5hd8vs6hr        373745        134        40.3 SELECT COUNT(*) FROM (SELECT CAST(event_timestamp AS DATE)
+gpns63znsrdjd        370587        134        95.5 SELECT CAST(event_timestamp AS DATE)              AS fecha_hor
+3406zh1yu6vks        194295        134         132 SELECT s.id_sucursal, s.codigo_anh, s.nombre, s.empresa, s.zon

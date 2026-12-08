@@ -1,0 +1,14 @@
+Pruebas de integridad, restricciones y reglas - 2026-12-03 09:19:02
+P01|CONFORME|Integridad referencial: vehículo con un modelo inexistente|ORA-02291|ORA-02291
+P02|CONFORME|Integridad referencial: borrar un modelo que tiene vehículos|ORA-02292|ORA-02292
+P03|CONFORME|Unicidad: registrar una placa ya existente|ORA-00001|ORA-00001
+P04|CONFORME|Restricción CHECK: valor fuera del dominio|ORA-02290|ORA-02290
+P05|CONFORME|Restricción NOT NULL: dejar un vehículo sin placa|ORA-01407|ORA-01407
+P06|CONFORME|Restricción CHECK: consumir más cupo que el asignado|ORA-02290|ORA-02290
+P07|CONFORME|Regla de negocio: placa con formato inválido|ORA-20066|ORA-20066
+P08|CONFORME|Regla de negocio: reabrir una alerta ya cerrada|ORA-20[0-9]{3}|ORA-20020
+P09|CONFORME|Regla de negocio: eliminar una alerta|ORA-20[0-9]{3}|ORA-20028
+P10|CONFORME|Regla de negocio: dos precios vigentes solapados|ORA-20[0-9]{3}|ORA-20011
+P11|CONFORME|Inserción válida de un vehículo|1 fila con identificador|id asignado por la base
+P12|CONFORME|Actualización válida del mismo vehículo|color Rojo|color Rojo
+TOTAL: 12 pruebas, 0 no conformes

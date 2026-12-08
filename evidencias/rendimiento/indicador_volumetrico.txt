@@ -1,0 +1,46 @@
+Optimización del indicador I3.1 detectada por el monitoreo - 2026-12-03 07:06:53
+
+SQL v$sqlstats antes de la corrección: la consulta de reglas aparecía con ~2.064 ejecuciones por cada ejecución del indicador (ver evidencias/monitoreo/mediciones.txt, puntos 10 y 11).
+
+===== ANTES (función evaluada por fila)
+
+ESTACIONES      FUERA        DIF    CONTROL
+---------- ---------- ---------- ----------
+        30          4      -1258    1293041
+Elapsed: 00:00:00.36
+
+Statistics
+----------------------------------------------------------
+       4122  recursive calls
+          0  db block gets
+      10563  consistent gets
+          0  physical reads
+          0  redo size
+        881  bytes sent via SQL*Net to client
+        108  bytes received via SQL*Net from client
+          2  SQL*Net roundtrips to/from client
+       2073  sorts (memory)
+          0  sorts (disk)
+          1  rows processed
+
+===== DESPUÉS (subconsulta escalar)
+
+ESTACIONES      FUERA        DIF    CONTROL
+---------- ---------- ---------- ----------
+        30          4      -1258    1293041
+Elapsed: 00:00:00.28
+
+Statistics
+----------------------------------------------------------
+          4  recursive calls
+          0  db block gets
+       2327  consistent gets
+          0  physical reads
+          0  redo size
+        881  bytes sent via SQL*Net to client
+        108  bytes received via SQL*Net from client
+          2  SQL*Net roundtrips to/from client
+         14  sorts (memory)
+          0  sorts (disk)
+          1  rows processed
+
