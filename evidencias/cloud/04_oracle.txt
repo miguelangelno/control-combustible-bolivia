@@ -1,0 +1,25 @@
+# Evidencia 4 - Oracle desplegado en la nube (2026-12-08 17:19)
+
+BANNER_FULL
+------------------------------------------------------------------------------------------
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+Version 23.26.4.0.0
+
+
+
+NAME	     OPEN_MODE
+------------ ----------
+PDB$SEED     READ ONLY
+FREEPDB1     READ WRITE
+
+
+Session altered.
+
+
+OWNER																     TABLAS
+-------------------------------------------------------------------------------------------------------------------------------- ----------
+COMBUSTIBLE																 25
+
+
+# Nota: 25 = 23 tablas del modelo + 2 tablas contenedoras de vistas materializadas
+# (MV_VENTAS_DIARIAS y MV_CONSUMO_DIARIO_VEHICULO), que Oracle crea automaticamente.
