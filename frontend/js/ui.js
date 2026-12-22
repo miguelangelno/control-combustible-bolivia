@@ -1,5 +1,8 @@
 // Componentes de interfaz. Todo el texto se inserta con textContent: los datos
 // provenientes de la base nunca se interpretan como HTML.
+import { icono } from "./iconos.js";
+
+const sinMovimiento = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 export function el(etiqueta, propiedades = {}, ...hijos) {
   const nodo = document.createElement(etiqueta);
@@ -72,13 +75,19 @@ export const activo = (v) => el("span", { class: `estado ${v === 1 ? "bueno" : "
 
 // ---------------------------------------------------------------- avisos
 export function avisar(mensaje, tipo = "info") {
-  const nodo = el("div", { class: `aviso ${tipo}`, role: "status" }, mensaje);
+  const nodo = el("div", { class: `aviso ${tipo}`, role: "status" },
+    el("span", { class: "aviso-icono" }, icono(tipo === "exito" || tipo === "error" ? tipo : "info")),
+    el("span", { class: "aviso-texto" }, mensaje));
   document.getElementById("avisos").append(nodo);
-  setTimeout(() => nodo.remove(), tipo === "error" ? 9000 : 6000);
+  const duracion = tipo === "error" ? 9000 : 6000;
+  setTimeout(() => nodo.classList.add("saliendo"), duracion - 300);
+  setTimeout(() => nodo.remove(), duracion);
 }
 export const avisarError = (e) => avisar(e.message || String(e), "error");
 
 // ---------------------------------------------------------------- tablas
+const PLACA = /^\d{3,4}[A-Z]{3}$/;
+
 /** columnas: [{clave, titulo, tipo: "num"|"fecha"|"dia"|"estado"|"activo"|"bs"|"humano", ver(fila)}] */
 export function tabla(columnas, filas, { alElegir, vacio = "Sin registros para los filtros elegidos." } = {}) {
   if (!filas?.length) return el("div", { class: "vacio" }, vacio);
@@ -97,13 +106,18 @@ export function tabla(columnas, filas, { alElegir, vacio = "Sin registros para l
     }
   };
   const clase = (c) => (["num", "bs"].includes(c.tipo) ? "num" : ["fecha", "dia", "estado", "activo"].includes(c.tipo) ? "corto" : "");
+  // Las placas se muestran como una pequeña matrícula (solo presentación)
+  const celda = (c, f) => {
+    const v = valor(c, f);
+    return c.clave === "placa" && typeof v === "string" && PLACA.test(v) ? el("span", { class: "placa" }, v) : v;
+  };
   return el("div", { class: "tabla-marco" }, el("table", {},
     el("thead", {}, el("tr", {}, columnas.map((c) => el("th", { class: clase(c) === "num" ? "num" : "", scope: "col" }, c.titulo)))),
     el("tbody", {}, filas.map((f) => el("tr", alElegir ? {
       class: "activable", tabindex: "0",
       onclick: (ev) => { if (!ev.target.closest("button,a")) alElegir(f); },
       onkeydown: (ev) => { if (ev.key === "Enter" && ev.target.tagName === "TR") alElegir(f); },
-    } : {}, columnas.map((c) => el("td", { class: clase(c) }, valor(c, f))))))));
+    } : {}, columnas.map((c) => el("td", { class: clase(c) }, celda(c, f))))))));
 }
 
 export function csv(nombre, columnas, filas) {
@@ -245,8 +259,34 @@ export function datos(pares) {
 export function fichas(lista) {
   return el("div", { class: "fichas" }, lista.map((f) => el("div", { class: "ficha" },
     el("div", { class: "etiqueta" }, f.etiqueta),
-    el("div", { class: "valor" }, f.valor),
+    contar(el("div", { class: "valor" }, f.valor)),
     f.delta !== undefined && f.delta !== null ? el("div", { class: `delta ${f.tono ?? "tenue"}` }, f.delta) : null)));
+}
+
+// Animación de conteo para las cifras de las fichas: parte de cero y termina
+// exactamente en el texto original (mismo formato es-BO, prefijo y unidad).
+const CIFRA = /^(\D*?)(-?\d+(?:\.\d{3})*(?:,\d+)?)(\D*)$/;
+function contar(nodo) {
+  const texto = nodo.textContent;
+  const m = CIFRA.exec(texto);
+  if (!m || nodo.children.length || sinMovimiento()) return nodo;
+  const [, antes, cifra, despues] = m;
+  const decimales = cifra.split(",")[1]?.length ?? 0;
+  const meta = Number(cifra.replaceAll(".", "").replace(",", "."));
+  if (!Number.isFinite(meta) || meta === 0) return nodo;
+  const formato = new Intl.NumberFormat("es-BO", { minimumFractionDigits: decimales, maximumFractionDigits: decimales });
+  const espera = 160;
+  const duracion = 950;
+  let inicio;
+  const paso = (t) => {
+    inicio ??= t;
+    const avance = Math.min(1, Math.max(0, (t - inicio - espera) / duracion));
+    nodo.textContent = avance < 1 ? `${antes}${formato.format(meta * (1 - (1 - avance) ** 3))}${despues}` : texto;
+    if (avance < 1) requestAnimationFrame(paso);
+  };
+  nodo.textContent = `${antes}${formato.format(0)}${despues}`;
+  requestAnimationFrame(paso);
+  return nodo;
 }
 
 export function variacion(actual, anterior, { subirEsBueno = true } = {}) {
@@ -260,26 +300,54 @@ export function variacion(actual, anterior, { subirEsBueno = true } = {}) {
 }
 
 export function pestanas(definiciones, inicial = 0) {
-  const cuerpo = el("div", {});
+  const cuerpo = el("div", { class: "pestanas-cuerpo" });
   const botones = definiciones.map(([titulo], i) => el("button", { type: "button", role: "tab", onclick: () => elegir(i) }, titulo));
+  const lista = deslizador(el("div", { class: "pestanas", role: "tablist" }, botones));
   function elegir(i) {
     botones.forEach((b, j) => b.setAttribute("aria-selected", String(i === j)));
+    lista.ubicar();
     vaciar(cuerpo);
     montar(cuerpo, definiciones[i][1]);
   }
-  const raiz = el("div", {}, el("div", { class: "pestanas", role: "tablist" }, botones), cuerpo);
+  const raiz = el("div", {}, lista, cuerpo);
   elegir(inicial);
   return raiz;
 }
 
+/** Indicador que se desliza hasta la pestaña elegida. Llame a lista.ubicar()
+ *  después de cambiar aria-selected; también se reubica al cambiar el tamaño. */
+export function deslizador(lista) {
+  const marca = el("span", { class: "pestanas-marca", "aria-hidden": "true" });
+  lista.append(marca);
+  lista.ubicar = () => {
+    const activa = lista.querySelector('[aria-selected="true"]');
+    if (!activa || !activa.offsetWidth) { marca.classList.remove("visible"); return; }
+    marca.style.setProperty("--x", `${activa.offsetLeft}px`);
+    marca.style.setProperty("--y", `${activa.offsetTop + activa.offsetHeight}px`);
+    marca.style.setProperty("--w", `${activa.offsetWidth}px`);
+    if (!marca.classList.contains("visible")) { void marca.offsetWidth; marca.classList.add("visible"); }
+    // En pantallas angostas la fila se desplaza: mantiene la pestaña activa a la vista
+    if (lista.scrollWidth > lista.clientWidth) {
+      const inicio = activa.offsetLeft - 24;
+      const fin = activa.offsetLeft + activa.offsetWidth + 24 - lista.clientWidth;
+      const destino = inicio < lista.scrollLeft ? inicio : fin > lista.scrollLeft ? fin : null;
+      if (destino !== null) lista.scrollTo({ left: Math.max(0, destino), behavior: sinMovimiento() ? "auto" : "smooth" });
+    }
+  };
+  const vigilar = new ResizeObserver(() => lista.ubicar());
+  vigilar.observe(lista);
+  lista.querySelectorAll("button").forEach((b) => vigilar.observe(b));
+  return lista;
+}
+
 /** Ejecuta una función (posiblemente asíncrona) y coloca su resultado. */
 export function montar(destino, fabrica) {
-  const marcador = el("div", { class: "vacio" }, "Cargando…");
+  const marcador = el("div", { class: "vacio cargador" }, "Cargando…");
   destino.append(marcador);
   Promise.resolve()
     .then(fabrica)
     .then((nodo) => marcador.replaceWith(...[nodo].flat().filter(Boolean)))
-    .catch((e) => { marcador.textContent = e.message; });
+    .catch((e) => { marcador.classList.remove("cargador"); marcador.textContent = e.message; });
 }
 
 export function dialogo(titulo, contenido) {

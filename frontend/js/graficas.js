@@ -75,6 +75,7 @@ export function barras(filas, { etiqueta, series, formato = (v) => num(v, 1), co
   const tope = maximo ?? Math.max(1e-9, ...(apilado ? filas.map(total)
     : filas.flatMap((f) => series.map((x) => Math.abs(f[x.clave] ?? 0)))));
   const rejilla = el("div", { class: "barras" });
+  let orden = 0;
   for (const f of filas) {
     const nombre = typeof etiqueta === "function" ? etiqueta(f) : f[etiqueta];
     const visibles = apilado ? series.filter((x) => (f[x.clave] ?? 0) > 0) : series;
@@ -86,6 +87,7 @@ export function barras(filas, { etiqueta, series, formato = (v) => num(v, 1), co
       return b;
     }));
     const marcable = el("div", { class: "marcable", tabindex: "0" }, pista);
+    marcable.style.setProperty("--i", String(Math.min(orden++, 14)));   // escalonado de la animación de entrada
     if (alElegir) { marcable.style.cursor = "pointer"; marcable.addEventListener("click", () => alElegir(f)); }
     conGlobo(marcable, String(nombre), [
       ...series.map((x) => ({ color: colorFila ? colorFila(f) : x.color, valor: formato(f[x.clave]), nombre: x.nombre })),
@@ -106,12 +108,15 @@ function escalaLimpia(maximo) {
   return { tope: Math.ceil(maximo / paso) * paso, paso };
 }
 
+/** Redibuja al cambiar el ancho. dibujar(ancho, primera): `primera` indica el
+ *  primer dibujo, el único que se anima (al redimensionar no se repite). */
 function adaptable(dibujar) {
   const caja = el("div", { class: "grafico" });
   let ancho = 0;
+  let primera = true;
   new ResizeObserver((entradas) => {
     const w = Math.floor(entradas[0].contentRect.width);
-    if (w > 0 && w !== ancho) { ancho = w; vaciar(caja).append(dibujar(w)); }
+    if (w > 0 && w !== ancho) { ancho = w; vaciar(caja).append(dibujar(w, primera)); primera = false; }
   }).observe(caja);
   return caja;
 }
@@ -119,7 +124,7 @@ function adaptable(dibujar) {
 /** Líneas con cursor vertical. x: etiquetas; series: [{nombre, color, valores}] */
 export function lineas(x, series, { formato = (v) => num(v, 0), alto = 230 } = {}) {
   if (!x.length) return sinDatos();
-  const dibujo = adaptable((ancho) => {
+  const dibujo = adaptable((ancho, animar) => {
     const m = { i: 46, d: 12, a: 8, b: 22 };
     const w = ancho - m.i - m.d;
     const h = alto - m.a - m.b;
@@ -135,7 +140,7 @@ export function lineas(x, series, { formato = (v) => num(v, 0), alto = 230 } = {
     x.forEach((t, i) => {
       if (i % cada === 0) svg.append(s("text", { x: px(i), y: alto - 6, "text-anchor": i === 0 ? "start" : "middle" }, t));
     });
-    for (const q of series) {
+    series.forEach((q, j) => {
       let trazo = "";
       let abierto = false;
       q.valores.forEach((v, i) => {
@@ -143,8 +148,11 @@ export function lineas(x, series, { formato = (v) => num(v, 0), alto = 230 } = {
         trazo += `${abierto ? "L" : "M"}${px(i).toFixed(1)},${py(v).toFixed(1)}`;
         abierto = true;
       });
-      svg.append(s("path", { d: trazo, fill: "none", stroke: q.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
-    }
+      const linea = s("path", { d: trazo, fill: "none", stroke: q.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round",
+        ...(animar ? { pathLength: 1, class: "trazo-animado" } : {}) });
+      if (animar) linea.style.animationDelay = `${0.1 + j * 0.18}s`;
+      svg.append(linea);
+    });
     const cursor = s("line", { y1: m.a, y2: m.a + h, stroke: "var(--eje)", "stroke-width": 1, visibility: "hidden" });
     const puntos = series.map((q) => s("circle", { r: 4, fill: q.color, stroke: "var(--superficie)", "stroke-width": 2, visibility: "hidden" }));
     const zona = s("rect", { x: m.i, y: m.a, width: Math.max(1, w), height: h, fill: "transparent", tabindex: "0" });
@@ -179,7 +187,7 @@ export function lineas(x, series, { formato = (v) => num(v, 0), alto = 230 } = {
 /** Columnas (apiladas si hay varias series), con separación de 2 px entre marcas. */
 export function columnas(x, series, { formato = (v) => num(v, 0), alto = 220 } = {}) {
   if (!x.length) return sinDatos();
-  const dibujo = adaptable((ancho) => {
+  const dibujo = adaptable((ancho, animar) => {
     const m = { i: 46, d: 8, a: 8, b: 22 };
     const w = ancho - m.i - m.d;
     const h = alto - m.a - m.b;
@@ -198,6 +206,9 @@ export function columnas(x, series, { formato = (v) => num(v, 0), alto = 220 } =
       const cx = m.i + banda * i + banda / 2;
       let base = 0;
       const visibles = series.filter((q) => (q.valores[i] ?? 0) > 0);
+      // Cada columna (con sus segmentos) en un grupo, para que crezca entera desde la base
+      const columna = s("g", animar ? { class: "columna-animada" } : {});
+      if (animar) columna.style.setProperty("--i", String(Math.min(i, 40)));
       for (const q of visibles) {
         const v = q.valores[i];
         const arriba = py(base + v);
@@ -206,12 +217,13 @@ export function columnas(x, series, { formato = (v) => num(v, 0), alto = 220 } =
         const ultimo = q === visibles[visibles.length - 1];
         const r = ultimo ? Math.min(4, grosor / 2, altura) : 0;
         const x0 = cx - grosor / 2;
-        svg.append(s("path", {
+        columna.append(s("path", {
           d: `M${x0},${arriba + altura}V${arriba + r}Q${x0},${arriba} ${x0 + r},${arriba}H${x0 + grosor - r}Q${x0 + grosor},${arriba} ${x0 + grosor},${arriba + r}V${arriba + altura}Z`,
           fill: q.color,
         }));
         base += v;
       }
+      svg.append(columna);
       if (i % cada === 0) svg.append(s("text", { x: cx, y: alto - 6, "text-anchor": "middle" }, t));
       const zona = s("rect", { x: m.i + banda * i, y: m.a, width: banda, height: h, fill: "transparent", tabindex: "0" });
       conGlobo(zona, t, [...series.map((q) => ({ color: q.color, valor: formato(q.valores[i] ?? 0), nombre: q.nombre })),
@@ -237,6 +249,7 @@ export function calor(celdas) {
       const v = mapa.get(`${d + 1}-${h}`) ?? 0;
       const relleno = el("i", {});
       relleno.style.opacity = v ? String(0.18 + (0.82 * v) / maximo) : "0";
+      relleno.style.setProperty("--i", String(d * 2 + h));   // onda diagonal al aparecer
       const celda = el("div", { class: "celda", tabindex: v ? "0" : "-1" }, relleno);
       conGlobo(celda, `${nombre} ${String(h).padStart(2, "0")}:00`, [{ valor: num(v, 0), nombre: "alertas" }]);
       rejilla.append(celda);
