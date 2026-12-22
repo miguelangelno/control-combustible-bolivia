@@ -74,5 +74,6 @@ export default async function usuarios() {
     },
   });
   return el("div", { class: "pila" }, barra, tarjeta("Cuentas", lista),
+    tarjeta("Roles", el("dl", { class: "datos" }, roles.map((r) => el("div", {}, el("dt", {}, humano(r.codigo)), el("dd", {}, r.descripcion))))),
     tarjeta("Nueva cuenta", nueva, { subtitulo: "Se genera una contraseña temporal que deberá cambiarse en el primer ingreso." }));
 }
