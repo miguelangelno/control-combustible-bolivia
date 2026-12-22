@@ -210,11 +210,13 @@ b { font-weight: 650; }
   display: flex; flex-direction: column; gap: 2px;
   margin: 0 -6px; padding: 0 6px 26px;
   overflow-y: auto; overflow-x: hidden;
-  scrollbar-color: rgba(255, 255, 255, .18) transparent;
-  /* si el menú no cabe, el borde inferior se desvanece e indica que hay más opciones */
+  /* Sin barra visible: el desvanecido inferior indica que hay más opciones y el
+     resaltado conserva márgenes simétricos dentro de la barra lateral. */
+  scrollbar-width: none;
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent);
   mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent);
 }
+.menu::-webkit-scrollbar { display: none; }
 .menu-grupo {
   padding: 16px 12px 6px; font-size: 10.5px; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; color: #7d90ad;
 }
@@ -444,7 +446,7 @@ thead th:first-child { border-top-left-radius: 10px; }
 thead th:last-child { border-top-right-radius: 10px; }
 tbody tr:last-child td { border-bottom: 0; }
 tbody td { transition: background-color .15s, box-shadow .2s; }
-td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+td.num, th.num { text-align: center; font-variant-numeric: tabular-nums; }
 td.num { white-space: nowrap; }
 td.corto { white-space: nowrap; font-variant-numeric: tabular-nums; }
 tbody tr:hover td { background: var(--superficie-2); }
