@@ -1,7 +1,7 @@
 // Dashboard gerencial: 6 secciones (una por integrante) con 3 indicadores cada una.
 // Una sola fila de filtros gobierna todos los indicadores de la pestaña activa.
 import { api } from "../api.js";
-import { el, vaciar, montar, tabla, filtros, tarjeta, fichas, variacion, estado, num, compacto, dia, humano, hoyISO } from "../ui.js";
+import { el, vaciar, montar, tabla, filtros, tarjeta, fichas, variacion, estado, num, compacto, dia, humano, hoyISO, deslizador } from "../ui.js";
 import { indicador, barras, lineas, columnas, calor, ocultar, COLOR_COMBUSTIBLE, COLOR_SEVERIDAD } from "../graficas.js";
 import { catalogos, opEstaciones, opCategorias } from "../estado.js";
 import { verAlerta } from "./alertas.js";
@@ -285,28 +285,43 @@ export default async function dashboard(resto = []) {
     class: "boton secundario mini", type: "button",
     onclick: () => { barra.controles.desde.value = hoyISO(1 - dias); barra.controles.hasta.value = hoyISO(); pintar(); },
   }, texto);
-  barra.querySelector(".envio").append(rapido("7 días", 7), rapido("30 días", 30), rapido("90 días", 90), rapido("6 meses", 183));
+  barra.querySelector(".envio").append(el("div", { class: "segmentado", role: "group", "aria-label": "Periodos rápidos" },
+    rapido("7 días", 7), rapido("30 días", 30), rapido("90 días", 90), rapido("6 meses", 183)));
 
   const botones = SECCIONES.map(([id], i) => {
     const s = lista.find((x) => x.seccion === id);
     return el("button", { type: "button", role: "tab", onclick: () => { actual = i; history.replaceState(null, "", `#/dashboard/${id}`); pintar(); } }, `${s.integrante}. ${s.titulo}`);
   });
+  const secciones = deslizador(el("div", { class: "pestanas", role: "tablist" }, botones));
   let turno = 0;
   function pintar() {
     ocultar();
     const mio = ++turno;
     botones.forEach((b, j) => b.setAttribute("aria-selected", String(actual === j)));
+    secciones.ubicar();
     const [id, dibujar, nota] = SECCIONES[actual];
-    vaciar(cuerpo);
-    montar(cuerpo, async () => {
+    const construir = async () => {
       const r = await api.get(`/dashboard/${id}`, barra.valores());
       if (mio !== turno) return null;
       const hasta = barra.controles.hasta.value || hoyISO();
       return el("div", { class: "pila" },
         el("div", { class: "tenue pequeno" }, `Integrante ${r.integrante} · ${r.titulo}. Periodo: ${dia(r.periodo.desde)} a ${dia(hasta)} (${r.periodo.dias} días), comparado desde ${dia(r.periodo.anterior_desde)}. ${nota}`),
         dibujar(r.indicadores));
-    });
+    };
+    // Primera carga: marcador «Cargando…». Recargas: se conserva la vista anterior
+    // atenuada hasta que llegan los datos nuevos, sin que la página salte.
+    if (!cuerpo.firstElementChild || cuerpo.querySelector(".cargador")) {
+      vaciar(cuerpo);
+      montar(cuerpo, construir);
+      return;
+    }
+    cuerpo.classList.add("recargando");
+    cuerpo.setAttribute("aria-busy", "true");
+    construir()
+      .then((nodo) => { if (nodo) vaciar(cuerpo).append(nodo); })
+      .catch((e) => { if (mio === turno) vaciar(cuerpo).append(el("div", { class: "vacio" }, e.message)); })
+      .finally(() => { if (mio === turno) { cuerpo.classList.remove("recargando"); cuerpo.removeAttribute("aria-busy"); } });
   }
   pintar();
-  return el("div", {}, barra, el("div", { class: "pestanas", role: "tablist" }, botones), cuerpo);
+  return el("div", {}, barra, secciones, cuerpo);
 }

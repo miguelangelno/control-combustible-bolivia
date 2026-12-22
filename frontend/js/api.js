@@ -22,7 +22,23 @@ export function consulta(parametros = {}) {
   return texto ? `?${texto}` : "";
 }
 
+// Barra de actividad: html.ocupado mientras haya solicitudes en curso (solo presentación)
+let pendientes = 0;
+function actividad(cambio) {
+  pendientes = Math.max(0, pendientes + cambio);
+  document.documentElement.classList.toggle("ocupado", pendientes > 0);
+}
+
 async function pedir(metodo, ruta, cuerpo) {
+  actividad(1);
+  try {
+    return await solicitar(metodo, ruta, cuerpo);
+  } finally {
+    actividad(-1);
+  }
+}
+
+async function solicitar(metodo, ruta, cuerpo) {
   let respuesta;
   try {
     respuesta = await fetch(`/api${ruta}`, {
