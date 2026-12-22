@@ -290,9 +290,9 @@ export default async function dashboard(resto = []) {
 
   const botones = SECCIONES.map(([id], i) => {
     const s = lista.find((x) => x.seccion === id);
-    return el("button", { type: "button", role: "tab", onclick: () => { actual = i; history.replaceState(null, "", `#/dashboard/${id}`); pintar(); } }, `${s.integrante}. ${s.titulo}`);
+    return el("button", { type: "button", role: "tab", onclick: () => { actual = i; history.replaceState(null, "", `#/dashboard/${id}`); pintar(); } }, s.titulo);
   });
-  const secciones = deslizador(el("div", { class: "pestanas", role: "tablist" }, botones));
+  const secciones = deslizador(el("div", { class: "pestanas pestanas-dashboard", role: "tablist" }, botones));
   let turno = 0;
   function pintar() {
     ocultar();
@@ -305,7 +305,7 @@ export default async function dashboard(resto = []) {
       if (mio !== turno) return null;
       const hasta = barra.controles.hasta.value || hoyISO();
       return el("div", { class: "pila" },
-        el("div", { class: "tenue pequeno" }, `Integrante ${r.integrante} · ${r.titulo}. Periodo: ${dia(r.periodo.desde)} a ${dia(hasta)} (${r.periodo.dias} días), comparado desde ${dia(r.periodo.anterior_desde)}. ${nota}`),
+        el("div", { class: "tenue pequeno" }, `${r.titulo}. Periodo: ${dia(r.periodo.desde)} a ${dia(hasta)} (${r.periodo.dias} días), comparado desde ${dia(r.periodo.anterior_desde)}. ${nota}`),
         dibujar(r.indicadores));
     };
     // Primera carga: marcador «Cargando…». Recargas: se conserva la vista anterior
